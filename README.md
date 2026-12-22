@@ -15,11 +15,20 @@ A public request form plus an inventory sync, built around the Vital Signs Go Hi
    - counts items on open cards as Reserved
    - rewrites `catalog.json`, which is what the public form reads
 
+## Extras
+
+- **Spanish:** the request form has an Español button. Answers still reach staff in English, with a "Prefers Spanish" note on the request. Confirmation texts and emails are in English for now.
+- **Partner deliveries:** staff log a delivery on `receive.html` (same address as the form, ending in `/receive.html`). It emails the team and adds a card to the **Partner Deliveries** pipeline. Stock goes up only after someone drags the card to **Confirmed - Add to Stock**.
+- **Low-stock alerts:** when an item drops to its Low Stock Level, or runs out, staff get one email and an in-app alert.
+- **Weekly summary:** every Monday morning staff get an email with the week's requests, deliveries and what needs restocking.
+
+Alerts and the weekly summary need two things: the `GHL_TOKEN` secret below, and a repository **variable** named `NOTICE_WEBHOOK_URL` (Settings > Secrets and variables > Actions > Variables) holding the webhook address of the "Resource Inventory | Staff notices" workflow in GHL.
+
 ## Day to day
 
 | I want to... | Do this |
 | --- | --- |
-| Add stock from a partner delivery | GHL > Resource Items > open the item > raise **Quantity On Hand** (and Total Received, Last Received Date) |
+| Add stock from a partner delivery | Log it on the delivery page (`/receive.html`), then drag the card to **Confirmed - Add to Stock** in the Partner Deliveries pipeline. Or edit **Quantity On Hand** by hand in Resource Items |
 | Add a new item | GHL > Resource Items > Add. Give it a unique **Item Code** and set **Listing Status** to Active |
 | Hide an item from the public | Set **Listing Status** to Hidden |
 | Do a physical count | Correct **Quantity On Hand**, set **Last Counted Date** |
@@ -42,6 +51,9 @@ Until this is done, the form still works and requests still reach GHL, but the i
 ## Files
 
 - `index.html`: the public form (settings are in the `CONFIG` block near the bottom)
+- `receive.html`: the staff delivery-log page
 - `catalog.json`: the item list the form shows (written by the sync)
+- `items-all.json`: every item, without quantities, for the delivery page (written by the sync)
+- `sync-state.json`: which alerts were already sent (written by the sync)
 - `scripts/sync_inventory.py`: the inventory sync
 - `.github/workflows/sync-inventory.yml`: runs the sync every 10 minutes

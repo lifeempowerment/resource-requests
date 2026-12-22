@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Log a Partner Delivery | Vital Signs Ministry</title>
+<style>
+  :root {
+    --ink: #1c2a33;
+    --muted: #5a6670;
+    --line: #d9e0e4;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --brand: #0f5c4e;
+    --brand-dark: #0a4439;
+    --brand-tint: #e6f2ef;
+    --warn: #8a5a00;
+    --warn-tint: #fdf3dc;
+    --bad: #a3271f;
+    --bad-tint: #fbe9e7;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header.top { background: var(--brand); color: #fff; padding: 22px 16px 20px; }
+  header.top .in, main, footer.foot { max-width: 760px; margin: 0 auto; }
+  header.top .org { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  header.top h1 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; }
+  header.top p { margin: 0; opacity: .92; font-size: 15px; }
+  main { padding: 16px 16px 120px; }
+
+  .steps { display: flex; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+  .steps li { flex: 1; font-size: 12px; color: var(--muted); padding-top: 8px; border-top: 4px solid var(--line); }
+  .steps li.on { border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
+  .steps li.done { border-color: var(--brand); }
+  .steps li span { display: none; }
+  @media (min-width: 560px) { .steps li span { display: inline; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .grid { display: grid; gap: 12px; }
+  @media (min-width: 560px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+
+  label.f { display: block; font-size: 14px; font-weight: 600; }
+  label.f .opt { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=tel], input[type=email], input[type=date], input[type=number], input[type=search], select, textarea {
+    width: 100%; margin-top: 5px; padding: 11px 12px; font: inherit; color: var(--ink);
+    background: #fff; border: 1px solid #b9c3c9; border-radius: 8px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, .choice input:focus-visible + span {
+    outline: 3px solid #7cc4b5; outline-offset: 1px;
+  }
+  .err { color: var(--bad); font-size: 13px; margin-top: 4px; display: none; }
+  .bad input, .bad select, .bad textarea { border-color: var(--bad); }
+  .bad .err { display: block; }
+
+  .choices { display: grid; gap: 8px; margin-top: 6px; }
+  @media (min-width: 560px) { .choices.two { grid-template-columns: 1fr 1fr; } }
+  .choice { position: relative; display: block; }
+  .choice input { position: absolute; opacity: 0; }
+  .choice span { display: block; padding: 11px 12px; border: 1px solid #b9c3c9; border-radius: 8px; background: #fff; cursor: pointer; font-size: 15px; }
+  .choice input:checked + span { border-color: var(--brand); background: var(--brand-tint); font-weight: 600; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .toolbar input[type=search] { flex: 1 1 220px; margin-top: 0; }
+  .toolbar select { flex: 0 1 220px; margin-top: 0; }
+  .cat { margin: 18px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-dark); }
+  .item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .item .info { flex: 1; min-width: 0; }
+  .item .name { font-weight: 600; }
+  .item .desc { color: var(--muted); font-size: 14px; }
+  .item .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill.ok { background: var(--brand-tint); color: var(--brand-dark); }
+  .pill.low { background: var(--warn-tint); color: var(--warn); }
+  .pill.out { background: #eceff1; color: var(--muted); }
+  .qty { display: flex; align-items: center; gap: 0; flex: none; }
+  .qty button { width: 40px; height: 40px; border: 1px solid #b9c3c9; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
+  .qty button:first-child { border-radius: 8px 0 0 8px; }
+  .qty button:last-child { border-radius: 0 8px 8px 0; }
+  .qty button:disabled { color: #b9c3c9; cursor: not-allowed; }
+  .qty input { width: 52px; height: 40px; margin: 0; padding: 0; text-align: center; border-radius: 0; border-left: 0; border-right: 0; -moz-appearance: textfield; }
+  .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .item.picked .name { color: var(--brand-dark); }
+  .empty { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+
+  table.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.sum th, table.sum td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.sum th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  table.sum td.n, table.sum th.n { text-align: right; white-space: nowrap; }
+  dl.rev { margin: 0; display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 15px; }
+  dl.rev dt { color: var(--muted); }
+  dl.rev dd { margin: 0; word-break: break-word; }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; }
+  .bar .in { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .bar .count { flex: 1; font-size: 14px; color: var(--muted); }
+  .bar .count b { color: var(--ink); }
+  button.btn { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; }
+  button.btn:hover { background: var(--brand-dark); }
+  button.btn.ghost { background: #fff; color: var(--brand-dark); }
+  button.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  .note { background: var(--brand-tint); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .alert { background: var(--bad-tint); color: var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+  .done h2 { font-size: 24px; }
+  .reqno { display: inline-block; font: 700 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--brand-tint); color: var(--brand-dark); padding: 10px 14px; border-radius: 8px; margin: 6px 0 12px; }
+  footer.foot { padding: 0 16px 130px; color: var(--muted); font-size: 13px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .lang { float: right; margin: 0 0 8px 12px; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 40px; }
+  .lang:hover, .lang:focus-visible { background: rgba(255,255,255,.15); }
+  [hidden] { display: none !important; }
+  .staff { background: #fff4d6; color: #5c4300; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="org">Vital Signs Ministry · Staff</div>
+    <h1>Log a Partner Delivery</h1>
+    <p>Record what a partner dropped off. Stock is added after a team member confirms the delivery in the CRM.</p>
+  </div>
+</header>
+
+<main>
+  <div id="alert" class="alert" role="alert" hidden></div>
+
+  <form id="form" novalidate>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <div id="entry">
+      <div class="staff">For staff and volunteers only. Please do not share this page with the public.</div>
+
+      <section class="card">
+        <h2>The delivery</h2>
+        <p class="sub">Who brought it, when, and who is logging it.</p>
+        <div class="grid two">
+          <div class="fw"><label class="f">Partner or donor<input type="text" id="partner" list="partners" maxlength="100" autocomplete="off"></label><datalist id="partners"></datalist><div class="err">Enter who the delivery came from.</div></div>
+          <div class="fw"><label class="f">Date received<input type="date" id="received_date"></label><div class="err">Choose today or an earlier date.</div></div>
+          <div class="fw"><label class="f">Your name<input type="text" id="logged_by" maxlength="80" autocomplete="name"></label><div class="err">Enter your name.</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>What came in</h2>
+        <p class="sub">Enter how many of each item arrived. Leave the rest at 0.</p>
+        <div class="toolbar">
+          <input type="search" id="q" placeholder="Search items" aria-label="Search items">
+          <select id="catsel" aria-label="Category"><option value="">All categories</option></select>
+        </div>
+        <div id="catalog" aria-live="polite"><div class="empty">Loading items…</div></div>
+        <div class="fw" style="margin-top:16px"><label class="f">Items that are not in the list yet <span class="opt">(optional)</span><textarea id="new_items" maxlength="800" placeholder="One per line: quantity, item, unit. Example: 40, Winter coats (adult), each"></textarea></label></div>
+        <div class="fw bad" id="items-err" hidden><div class="err" style="display:block">Enter a quantity for at least one item, or list new items in the box above.</div></div>
+        <div class="fw" style="margin-top:14px"><label class="f">Notes <span class="opt">(optional)</span><textarea id="notes" maxlength="800" placeholder="Condition, expiration dates, where it was stored"></textarea></label></div>
+      </section>
+    </div>
+
+    <section class="card done" id="done" hidden tabindex="-1">
+      <h2>Delivery logged</h2>
+      <p style="margin:0">Delivery number</p>
+      <div class="reqno" id="done-no"></div>
+      <p>The team was emailed. <b>Stock has not changed yet.</b> A team member opens the <b>Partner Deliveries</b> pipeline in the CRM and drags this card to <b>Confirmed - Add to Stock</b>. The quantities are added within about 10 minutes.</p>
+      <table class="sum" id="done-sum"></table>
+      <p style="margin:14px 0 0"><button type="button" class="btn ghost" id="again">Log another delivery</button></p>
+    </section>
+  </form>
+</main>
+
+<footer class="foot">
+  <p>Vital Signs Ministry · Staff page</p>
+</footer>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="count" id="count"></div>
+    <button type="button" class="btn" id="next">Log delivery</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CONFIG = {
+    // Go High Level inbound webhook for the "Resource Inventory | Partner delivery logged" workflow.
+    webhookUrl: "https://services.leadconnectorhq.com/hooks/nUaIsosnzTDmS8kvVaof/webhook-trigger/62497191-2c6d-59d1-9e10-0cb96c6b3f42",
+    itemsUrl: "items-all.json",
+    fallbackUrl: "catalog.json",
+    maxPerLine: 100000
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), startedAt = Date.now(), items = [], cart = {}, sending = false;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function val(id) { return $(id).value.trim(); }
+  function clean(s) { return String(s).replace(/[<>]/g, "").replace(/\s+\n/g, "\n").trim(); }
+
+  function getJson(url) {
+    return fetch(url + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); });
+  }
+  function loadItems() {
+    getJson(CONFIG.itemsUrl).catch(function () { return getJson(CONFIG.fallbackUrl); })
+      .then(function (data) {
+        items = (data.items || []).filter(function (it) { return it && it.code && it.name; });
+        var cats = [];
+        items.forEach(function (it) { if (cats.indexOf(it.category || "Other") < 0) cats.push(it.category || "Other"); });
+        cats.sort().forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c; $("catsel").appendChild(o); });
+        render();
+      })
+      .catch(function () {
+        items = [];
+        $("catalog").innerHTML = '<div class="empty">The item list could not be loaded. List what came in using the box below.</div>';
+      });
+  }
+  function render() {
+    var q = $("q").value.trim().toLowerCase(), cat = $("catsel").value, box = $("catalog");
+    if (!items.length) { box.innerHTML = '<div class="empty">No items are set up yet. List what came in using the box below.</div>'; return; }
+    var rows = items.filter(function (it) {
+      if (cat && (it.category || "Other") !== cat) return false;
+      return !q || (it.name + " " + it.code + " " + (it.category || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!rows.length) { box.innerHTML = '<div class="empty">No items match your search.</div>'; return; }
+    rows.sort(function (a, b) {
+      var ca = a.category || "Other", cb = b.category || "Other";
+      return ca === cb ? a.name.localeCompare(b.name) : ca.localeCompare(cb);
+    });
+    var html = "", last = null;
+    rows.forEach(function (it) {
+      var c = it.category || "Other", n = cart[it.code] || 0;
+      if (c !== last) { html += '<div class="cat">' + esc(c) + "</div>"; last = c; }
+      html += '<div class="item' + (n ? " picked" : "") + '" data-code="' + esc(it.code) + '">' +
+        '<div class="info"><div class="name">' + esc(it.name) + "</div>" +
+        '<div class="meta">' + esc(it.code) + (it.unit ? " · Counted per " + esc(String(it.unit).toLowerCase()) : "") + "</div></div>" +
+        '<div class="qty">' +
+        '<button type="button" data-d="-1" aria-label="One fewer ' + esc(it.name) + '"' + (n <= 0 ? " disabled" : "") + ">−</button>" +
+        '<input type="number" inputmode="numeric" min="0" max="' + CONFIG.maxPerLine + '" value="' + n + '" aria-label="Quantity of ' + esc(it.name) + '">' +
+        '<button type="button" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button>' +
+        "</div></div>";
+    });
+    box.innerHTML = html;
+  }
+  function setQty(code, n) {
+    n = Math.max(0, Math.min(CONFIG.maxPerLine, Math.floor(Number(n) || 0)));
+    if (n) cart[code] = n; else delete cart[code];
+    $("items-err").hidden = true;
+    updateBar();
+  }
+  $("catalog").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-d]"); if (!b) return;
+    var code = b.closest(".item").getAttribute("data-code"), d = b.getAttribute("data-d");
+    setQty(code, (cart[code] || 0) + Number(d));
+    render();
+    var again = $("catalog").querySelector('.item[data-code="' + code.replace(/"/g, '\\"') + '"] button[data-d="' + d + '"]');
+    if (again && !again.disabled) again.focus();
+  });
+  // Typing a quantity updates the count without redrawing, so the keyboard stays open.
+  $("catalog").addEventListener("input", function (e) {
+    if (e.target.matches(".qty input")) setQty(e.target.closest(".item").getAttribute("data-code"), e.target.value);
+  });
+  $("catalog").addEventListener("change", function (e) { if (e.target.matches(".qty input")) render(); });
+  $("q").addEventListener("input", render);
+  $("catsel").addEventListener("change", render);
+
+  function lines() {
+    return items.filter(function (it) { return cart[it.code] > 0; }).map(function (it) {
+      return { code: it.code, name: it.name, unit: it.unit || "", category: it.category || "Other", qty: cart[it.code] };
+    });
+  }
+  function totalUnits() { return lines().reduce(function (s, l) { return s + l.qty; }, 0); }
+  function updateBar() {
+    var n = lines().length, u = totalUnits();
+    $("count").innerHTML = n ? "<b>" + u + "</b> unit" + (u === 1 ? "" : "s") + " across <b>" + n + "</b> item" + (n === 1 ? "" : "s") : "Nothing entered yet";
+  }
+  function sumTable(el) {
+    var ls = lines();
+    if (!ls.length) { el.innerHTML = ""; return; }
+    el.innerHTML = '<thead><tr><th>Item</th><th class="n">Received</th></tr></thead><tbody>' +
+      ls.map(function (l) { return "<tr><td>" + esc(l.name) + '<div style="color:var(--muted);font-size:13px">' + esc(l.code) + '</div></td><td class="n">' + l.qty + (l.unit ? " " + esc(String(l.unit).toLowerCase()) : "") + "</td></tr>"; }).join("") +
+      '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + totalUnits() + "</b></td></tr></tfoot>";
+  }
+
+  function mark(el, bad) { var w = el.closest(".fw"); if (w) w.classList.toggle("bad", !!bad); return !bad; }
+  function validate() {
+    var ok = true, first = null;
+    function chk(el, bad) { if (!mark(el, bad)) { ok = false; first = first || el; } }
+    chk($("partner"), val("partner").length < 2);
+    chk($("received_date"), !val("received_date") || val("received_date") > today());
+    chk($("logged_by"), val("logged_by").length < 2);
+    if (!lines().length && !val("new_items")) { $("items-err").hidden = false; ok = false; first = first || $("new_items"); }
+    if (first) first.focus();
+    return ok;
+  }
+  form.addEventListener("input", function (e) {
+    var w = e.target.closest(".fw.bad"); if (w && w.id !== "items-err") w.classList.remove("bad");
+    if (e.target.id === "new_items") $("items-err").hidden = true;
+  });
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  function deliveryId() {
+    var d = new Date(), a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = "";
+    for (var i = 0; i < 4; i++) r += a[Math.floor(Math.random() * a.length)];
+    return "DL-" + String(d.getFullYear()).slice(2) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + r;
+  }
+  function payload() {
+    var ls = lines();
+    return {
+      delivery_id: deliveryId(),
+      partner: clean(val("partner")),
+      received_date: val("received_date"),
+      logged_by: clean(val("logged_by")),
+      items_text: ls.length ? ls.map(function (l) { return l.qty + " x " + l.name + (l.unit ? " (" + String(l.unit).toLowerCase() + ")" : "") + " [" + l.code + "]"; }).join("\n") : "No listed items",
+      items_short: ls.length ? ls.map(function (l) { return l.qty + " " + l.name; }).join(", ") : "New items only (see card)",
+      items_data: ls.map(function (l) { return l.code + ":" + l.qty; }).join("|"),
+      line_count: String(ls.length),
+      total_units: String(totalUnits()),
+      new_items: clean(val("new_items")) || "None",
+      notes: clean(val("notes")) || "None",
+      submitted_at: new Date().toISOString(),
+      source: "Delivery log form"
+    };
+  }
+  function fail(msg) {
+    sending = false; $("next").disabled = false; $("next").textContent = "Log delivery";
+    $("alert").textContent = msg; $("alert").hidden = false; window.scrollTo(0, 0);
+  }
+  function send() {
+    if (sending) return;
+    if ($("website").value || Date.now() - startedAt < 4000) return fail("Something went wrong. Please try again in a moment.");
+    sending = true; $("next").disabled = true; $("next").textContent = "Sending…"; $("alert").hidden = true;
+    var data = payload();
+    fetch(CONFIG.webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw new Error("status " + r.status); finish(data); })
+      .catch(function () { fail("The delivery could not be sent. Check your connection and try again."); });
+  }
+  function finish(data) {
+    sending = false;
+    try { localStorage.setItem("dl-name", data.logged_by); var ps = JSON.parse(localStorage.getItem("dl-partners") || "[]"); if (ps.indexOf(data.partner) < 0) ps.unshift(data.partner); localStorage.setItem("dl-partners", JSON.stringify(ps.slice(0, 20))); } catch (e) {}
+    $("entry").hidden = true; $("bar").hidden = true;
+    $("done-no").textContent = data.delivery_id;
+    sumTable($("done-sum"));
+    $("done").hidden = false; window.scrollTo(0, 0); $("done").focus({ preventScroll: true });
+  }
+
+  $("next").addEventListener("click", function () { if (validate()) send(); });
+  $("again").addEventListener("click", function () { window.location.reload(); });
+
+  $("received_date").value = today(); $("received_date").max = today();
+  try {
+    $("logged_by").value = localStorage.getItem("dl-name") || "";
+    JSON.parse(localStorage.getItem("dl-partners") || "[]").forEach(function (p) { var o = document.createElement("option"); o.value = p; $("partners").appendChild(o); });
+  } catch (e) {}
+  loadItems();
+  updateBar();
+})();
+</script>
+</body>
+</html>
