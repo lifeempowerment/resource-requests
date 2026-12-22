@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
+    inputs:
+      weekly:
+        description: "Also send the weekly summary now"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -23,13 +28,15 @@ jobs:
       - name: Sync stock and rebuild the item list
         env:
           GHL_TOKEN: ${{ secrets.GHL_TOKEN }}
+          NOTICE_WEBHOOK_URL: ${{ vars.NOTICE_WEBHOOK_URL }}
+          FORCE_WEEKLY: ${{ inputs.weekly && '1' || '0' }}
         run: python scripts/sync_inventory.py
-      - name: Save the updated item list
+      - name: Save the updated lists
         run: |
-          if ! git diff --quiet -- catalog.json; then
+          git add catalog.json items-all.json sync-state.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
             git config user.name "inventory-sync"
             git config user.email "inventory-sync@users.noreply.github.com"
-            git add catalog.json
-            git commit -m "Update item list from inventory"
+            git commit -m "Update item lists from inventory"
             git push
           fi
