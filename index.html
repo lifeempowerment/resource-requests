@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource Request | Vital Signs Ministry</title>
+<meta name="description" content="Request resources from Vital Signs Ministry. Choose what you need, tell us how to reach you, and we will confirm by text and email.">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --ink: #1c2a33;
+    --muted: #5a6670;
+    --line: #d9e0e4;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --brand: #0f5c4e;
+    --brand-dark: #0a4439;
+    --brand-tint: #e6f2ef;
+    --warn: #8a5a00;
+    --warn-tint: #fdf3dc;
+    --bad: #a3271f;
+    --bad-tint: #fbe9e7;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header.top { background: var(--brand); color: #fff; padding: 22px 16px 20px; }
+  header.top .in, main, footer.foot { max-width: 760px; margin: 0 auto; }
+  header.top .org { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  header.top h1 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; }
+  header.top p { margin: 0; opacity: .92; font-size: 15px; }
+  main { padding: 16px 16px 120px; }
+
+  .steps { display: flex; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+  .steps li { flex: 1; font-size: 12px; color: var(--muted); padding-top: 8px; border-top: 4px solid var(--line); }
+  .steps li.on { border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
+  .steps li.done { border-color: var(--brand); }
+  .steps li span { display: none; }
+  @media (min-width: 560px) { .steps li span { display: inline; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .grid { display: grid; gap: 12px; }
+  @media (min-width: 560px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+
+  label.f { display: block; font-size: 14px; font-weight: 600; }
+  label.f .opt { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=tel], input[type=email], input[type=date], input[type=number], input[type=search], select, textarea {
+    width: 100%; margin-top: 5px; padding: 11px 12px; font: inherit; color: var(--ink);
+    background: #fff; border: 1px solid #b9c3c9; border-radius: 8px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, .choice input:focus-visible + span {
+    outline: 3px solid #7cc4b5; outline-offset: 1px;
+  }
+  .err { color: var(--bad); font-size: 13px; margin-top: 4px; display: none; }
+  .bad input, .bad select, .bad textarea { border-color: var(--bad); }
+  .bad .err { display: block; }
+
+  .choices { display: grid; gap: 8px; margin-top: 6px; }
+  @media (min-width: 560px) { .choices.two { grid-template-columns: 1fr 1fr; } }
+  .choice { position: relative; display: block; }
+  .choice input { position: absolute; opacity: 0; }
+  .choice span { display: block; padding: 11px 12px; border: 1px solid #b9c3c9; border-radius: 8px; background: #fff; cursor: pointer; font-size: 15px; }
+  .choice input:checked + span { border-color: var(--brand); background: var(--brand-tint); font-weight: 600; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .toolbar input[type=search] { flex: 1 1 220px; margin-top: 0; }
+  .toolbar select { flex: 0 1 220px; margin-top: 0; }
+  .cat { margin: 18px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-dark); }
+  .item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .item .info { flex: 1; min-width: 0; }
+  .item .name { font-weight: 600; }
+  .item .desc { color: var(--muted); font-size: 14px; }
+  .item .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill.ok { background: var(--brand-tint); color: var(--brand-dark); }
+  .pill.low { background: var(--warn-tint); color: var(--warn); }
+  .pill.out { background: #eceff1; color: var(--muted); }
+  .qty { display: flex; align-items: center; gap: 0; flex: none; }
+  .qty button { width: 40px; height: 40px; border: 1px solid #b9c3c9; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
+  .qty button:first-child { border-radius: 8px 0 0 8px; }
+  .qty button:last-child { border-radius: 0 8px 8px 0; }
+  .qty button:disabled { color: #b9c3c9; cursor: not-allowed; }
+  .qty input { width: 52px; height: 40px; margin: 0; padding: 0; text-align: center; border-radius: 0; border-left: 0; border-right: 0; -moz-appearance: textfield; }
+  .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .item.picked .name { color: var(--brand-dark); }
+  .empty { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+
+  table.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.sum th, table.sum td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.sum th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  table.sum td.n, table.sum th.n { text-align: right; white-space: nowrap; }
+  dl.rev { margin: 0; display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 15px; }
+  dl.rev dt { color: var(--muted); }
+  dl.rev dd { margin: 0; word-break: break-word; }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; }
+  .bar .in { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .bar .count { flex: 1; font-size: 14px; color: var(--muted); }
+  .bar .count b { color: var(--ink); }
+  button.btn { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; }
+  button.btn:hover { background: var(--brand-dark); }
+  button.btn.ghost { background: #fff; color: var(--brand-dark); }
+  button.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  .note { background: var(--brand-tint); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .alert { background: var(--bad-tint); color: var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+  .done h2 { font-size: 24px; }
+  .reqno { display: inline-block; font: 700 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--brand-tint); color: var(--brand-dark); padding: 10px 14px; border-radius: 8px; margin: 6px 0 12px; }
+  footer.foot { padding: 0 16px 130px; color: var(--muted); font-size: 13px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="org">Vital Signs Ministry</div>
+    <h1>Resource Request</h1>
+    <p>Choose what you need and tell us how to reach you. You will get a text and an email confirming your request.</p>
+  </div>
+</header>
+
+<main>
+  <ol class="steps" id="steps" aria-label="Progress">
+    <li data-s="1">1<span> · About you</span></li>
+    <li data-s="2">2<span> · Choose items</span></li>
+    <li data-s="3">3<span> · Pickup or delivery</span></li>
+    <li data-s="4">4<span> · Review and send</span></li>
+  </ol>
+
+  <div id="alert" class="alert" role="alert" hidden></div>
+
+  <form id="form" novalidate>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <!-- STEP 1 -->
+    <section class="card" data-step="1">
+      <h2>About you</h2>
+      <p class="sub">We use this to confirm your request and let you know when it is ready.</p>
+      <div class="grid two">
+        <div class="fw" data-req><label class="f">First name<input type="text" id="first_name" autocomplete="given-name" maxlength="60"></label><div class="err">Enter your first name.</div></div>
+        <div class="fw" data-req><label class="f">Last name<input type="text" id="last_name" autocomplete="family-name" maxlength="60"></label><div class="err">Enter your last name.</div></div>
+        <div class="fw" data-req><label class="f">Mobile phone<input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="(555) 555-5555" maxlength="20"></label><div class="err">Enter a 10-digit phone number.</div></div>
+        <div class="fw" data-req><label class="f">Email<input type="email" id="email" autocomplete="email" inputmode="email" maxlength="120"></label><div class="err">Enter a valid email address.</div></div>
+      </div>
+
+      <div class="fw" data-req style="margin-top:14px">
+        <div class="f" id="rf-label" style="font-size:14px;font-weight:600">Who is this request for?</div>
+        <div class="choices two" role="radiogroup" aria-labelledby="rf-label">
+          <label class="choice"><input type="radio" name="requesting_for" value="Myself or my household"><span>Myself or my household</span></label>
+          <label class="choice"><input type="radio" name="requesting_for" value="A Vital Signs resident"><span>A Vital Signs resident</span></label>
+          <label class="choice"><input type="radio" name="requesting_for" value="Someone I serve (partner, coach or case manager)"><span>Someone I serve (partner, coach or case manager)</span></label>
+          <label class="choice"><input type="radio" name="requesting_for" value="An organization or program"><span>An organization or program</span></label>
+        </div>
+        <div class="err">Choose one.</div>
+      </div>
+
+      <div class="grid two" style="margin-top:14px">
+        <div class="fw"><label class="f">Organization or program <span class="opt">(if any)</span><input type="text" id="organization" autocomplete="organization" maxlength="100"></label></div>
+        <div class="fw" data-req><label class="f">How many people will this help?<input type="number" id="people_served" inputmode="numeric" min="1" max="9999" value="1"></label><div class="err">Enter a number, 1 or more.</div></div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card" data-step="2" hidden>
+      <h2>Choose items</h2>
+      <p class="sub">Pick what you need and how many. Amounts shown are what we have available right now.</p>
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Search items" aria-label="Search items">
+        <select id="catsel" aria-label="Category"><option value="">All categories</option></select>
+      </div>
+      <div id="catalog" aria-live="polite"><div class="empty">Loading available items…</div></div>
+      <div class="fw" style="margin-top:16px"><label class="f">Need something that is not listed? <span class="opt">(optional)</span><textarea id="other_needs" maxlength="600" placeholder="Tell us what you need and how many. We will let you know if we can help."></textarea></label></div>
+      <div class="fw bad" id="items-err" hidden><div class="err" style="display:block">Choose at least one item, or tell us what you need in the box above.</div></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card" data-step="3" hidden>
+      <h2>Pickup or delivery</h2>
+      <p class="sub">Tell us how you would like to receive your items. We will confirm the day and time with you.</p>
+      <div class="fw" data-req>
+        <div class="f" id="ff-label" style="font-size:14px;font-weight:600">How would you like to get your items?</div>
+        <div class="choices two" role="radiogroup" aria-labelledby="ff-label">
+          <label class="choice"><input type="radio" name="fulfillment" value="Pickup"><span>I will pick them up</span></label>
+          <label class="choice"><input type="radio" name="fulfillment" value="Delivery"><span>I need delivery</span></label>
+        </div>
+        <div class="err">Choose pickup or delivery.</div>
+      </div>
+      <div id="addr" hidden style="margin-top:14px">
+        <div class="fw" data-req-if="delivery"><label class="f">Delivery address<textarea id="delivery_address" autocomplete="street-address" maxlength="300" placeholder="Street, apartment, city, state, ZIP"></textarea></label><div class="err">Enter the delivery address.</div></div>
+        <p class="sub" style="margin:6px 0 0">Delivery depends on volunteer availability. We will contact you to confirm.</p>
+      </div>
+      <div class="grid two" style="margin-top:14px">
+        <div class="fw"><label class="f">Needed by <span class="opt">(optional)</span><input type="date" id="needed_by"></label><div class="err">Choose today or a later date.</div></div>
+        <div class="fw"><label class="f">How urgent is this?
+          <select id="urgency">
+            <option>Standard - within a week or so</option>
+            <option>Soon - within 2 to 3 days</option>
+            <option>Urgent - today or tomorrow</option>
+          </select></label></div>
+      </div>
+      <div class="fw" style="margin-top:14px"><label class="f">Anything else we should know? <span class="opt">(optional)</span><textarea id="notes" maxlength="800" placeholder="Sizes, allergies, best time to reach you, access needs"></textarea></label></div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section data-step="4" hidden>
+      <div class="card">
+        <h2>Review your request</h2>
+        <p class="sub">Check that everything is right, then send.</p>
+        <table class="sum" id="sum"></table>
+        <div id="sum-other" style="margin-top:10px;font-size:15px" hidden></div>
+      </div>
+      <div class="card">
+        <dl class="rev" id="rev"></dl>
+      </div>
+      <div class="card">
+        <div class="fw" data-req id="consent-w">
+          <label class="check"><input type="checkbox" id="consent"><span>I agree that Vital Signs Ministry may text and email me about this request. Message and data rates may apply. Reply STOP to opt out of texts.</span></label>
+          <div class="err">Please check the box so we can confirm your request.</div>
+        </div>
+        <p class="sub" style="margin:12px 0 0">Sending a request does not guarantee every item. Staff review each request and confirm what is available.</p>
+      </div>
+    </section>
+
+    <!-- DONE -->
+    <section class="card done" id="done" hidden tabindex="-1">
+      <h2>Request received</h2>
+      <p style="margin:0">Your request number is</p>
+      <div class="reqno" id="done-no"></div>
+      <p>We sent a confirmation to <b id="done-email"></b> and a text to <b id="done-phone"></b>. A team member will review your request and contact you about pickup or delivery.</p>
+      <table class="sum" id="done-sum"></table>
+      <p class="note" style="margin-top:14px">Questions? Call or text <a href="tel:+18777204246">1-877-720-4246</a> and mention your request number.</p>
+      <p style="margin:14px 0 0"><button type="button" class="btn ghost" id="again">Start another request</button></p>
+    </section>
+  </form>
+</main>
+
+<footer class="foot">
+  <p>Vital Signs Ministry · 7380 Spout Springs Rd, Suite 210-184, Flowery Branch, GA 30542 · <a href="tel:+18777204246">1-877-720-4246</a></p>
+</footer>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="count" id="count"></div>
+    <button type="button" class="btn ghost" id="back" hidden>Back</button>
+    <button type="button" class="btn" id="next">Continue</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Settings -----------------------------------------------------------
+  var CONFIG = {
+    // Go High Level inbound webhook for the "Resource Request | Intake" workflow.
+    webhookUrl: "https://services.leadconnectorhq.com/hooks/nUaIsosnzTDmS8kvVaof/webhook-trigger/50b7ed6f-8255-59de-a682-be6ddf29dfaf",
+    catalogUrl: "catalog.json",
+    lowStockAt: 5,
+    helpPhone: "1-877-720-4246"
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), startedAt = Date.now();
+  var step = 1, catalog = [], cart = {}, sending = false;
+
+  // ---- Catalog ------------------------------------------------------------
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function limitFor(it) {
+    var a = Math.max(0, Math.floor(Number(it.available) || 0));
+    var m = Number(it.max) > 0 ? Math.floor(Number(it.max)) : a;
+    return Math.min(a, m);
+  }
+  function loadCatalog() {
+    fetch(CONFIG.catalogUrl + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("catalog " + r.status); return r.json(); })
+      .then(function (data) {
+        catalog = (data.items || []).filter(function (it) { return it && it.code && it.name; });
+        var cats = [];
+        catalog.forEach(function (it) { if (cats.indexOf(it.category || "Other") < 0) cats.push(it.category || "Other"); });
+        cats.sort();
+        cats.forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c; $("catsel").appendChild(o); });
+        renderCatalog();
+      })
+      .catch(function () {
+        catalog = [];
+        $("catalog").innerHTML = '<div class="empty">We could not load the item list right now. Tell us what you need in the box below and we will follow up.</div>';
+      });
+  }
+  function renderCatalog() {
+    var q = $("q").value.trim().toLowerCase(), cat = $("catsel").value, box = $("catalog");
+    var rows = catalog.filter(function (it) {
+      if (cat && (it.category || "Other") !== cat) return false;
+      if (!q) return true;
+      return (it.name + " " + (it.description || "") + " " + (it.category || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!catalog.length) { box.innerHTML = '<div class="empty">No items are listed right now. Tell us what you need in the box below and we will follow up.</div>'; return; }
+    if (!rows.length) { box.innerHTML = '<div class="empty">No items match your search.</div>'; return; }
+    rows.sort(function (a, b) {
+      var ca = a.category || "Other", cb = b.category || "Other";
+      return ca === cb ? a.name.localeCompare(b.name) : ca.localeCompare(cb);
+    });
+    var html = "", last = null;
+    rows.forEach(function (it) {
+      var c = it.category || "Other", lim = limitFor(it), n = cart[it.code] || 0;
+      var avail = Math.max(0, Math.floor(Number(it.available) || 0));
+      if (c !== last) { html += '<div class="cat">' + esc(c) + "</div>"; last = c; }
+      var pill = avail <= 0 ? '<span class="pill out">Out of stock</span>'
+        : avail <= CONFIG.lowStockAt ? '<span class="pill low">Only ' + avail + " left</span>"
+        : '<span class="pill ok">' + avail + " available</span>";
+      var lim2 = Number(it.max) > 0 && avail > 0 ? " · Limit " + Math.floor(Number(it.max)) + " per request" : "";
+      html += '<div class="item' + (n ? " picked" : "") + '" data-code="' + esc(it.code) + '">' +
+        '<div class="info"><div class="name">' + esc(it.name) + "</div>" +
+        (it.description ? '<div class="desc">' + esc(it.description) + "</div>" : "") +
+        '<div class="meta">' + pill + (it.unit ? " · Per " + esc(String(it.unit).toLowerCase()) : "") + lim2 + "</div></div>" +
+        '<div class="qty">' +
+        '<button type="button" data-d="-1" aria-label="One fewer ' + esc(it.name) + '"' + (n <= 0 ? " disabled" : "") + ">−</button>" +
+        '<input type="number" inputmode="numeric" min="0" max="' + lim + '" value="' + n + '" aria-label="Quantity of ' + esc(it.name) + '"' + (lim <= 0 ? " disabled" : "") + ">" +
+        '<button type="button" data-d="1" aria-label="One more ' + esc(it.name) + '"' + (n >= lim ? " disabled" : "") + ">+</button>" +
+        "</div></div>";
+    });
+    box.innerHTML = html;
+  }
+  function setQty(code, n) {
+    var it = catalog.filter(function (x) { return x.code === code; })[0];
+    if (!it) return;
+    n = Math.max(0, Math.min(limitFor(it), Math.floor(Number(n) || 0)));
+    if (n) cart[code] = n; else delete cart[code];
+    $("items-err").hidden = true;
+    updateBar();
+  }
+  $("catalog").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-d]"); if (!b) return;
+    var row = b.closest(".item"), code = row.getAttribute("data-code");
+    setQty(code, (cart[code] || 0) + Number(b.getAttribute("data-d")));
+    renderCatalog();
+    var again = $("catalog").querySelector('.item[data-code="' + code.replace(/"/g, '\\"') + '"] button[data-d="' + b.getAttribute("data-d") + '"]');
+    if (again && !again.disabled) again.focus();
+  });
+  $("catalog").addEventListener("change", function (e) {
+    if (e.target.matches(".qty input")) { setQty(e.target.closest(".item").getAttribute("data-code"), e.target.value); renderCatalog(); }
+  });
+  $("q").addEventListener("input", renderCatalog);
+  $("catsel").addEventListener("change", renderCatalog);
+
+  function lines() {
+    return catalog.filter(function (it) { return cart[it.code] > 0; }).map(function (it) {
+      return { code: it.code, name: it.name, unit: it.unit || "", category: it.category || "Other", qty: cart[it.code] };
+    });
+  }
+  function totalUnits() { return lines().reduce(function (s, l) { return s + l.qty; }, 0); }
+
+  // ---- Fields and validation ---------------------------------------------
+  function val(id) { return $(id).value.trim(); }
+  function radio(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
+  function phoneDigits() { var d = val("phone").replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return d; }
+  function mark(el, bad) { var w = el.closest(".fw"); if (w) w.classList.toggle("bad", !!bad); return !bad; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+
+  function validate(s) {
+    var ok = true, first = null;
+    function chk(el, bad) { if (!mark(el, bad)) { ok = false; first = first || el; } }
+    if (s === 1) {
+      chk($("first_name"), !val("first_name"));
+      chk($("last_name"), !val("last_name"));
+      chk($("phone"), phoneDigits().length !== 10);
+      chk($("email"), !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")));
+      chk(form.querySelector('input[name="requesting_for"]'), !radio("requesting_for"));
+      var p = Number(val("people_served")); chk($("people_served"), !(p >= 1 && p <= 9999 && Math.floor(p) === p));
+    }
+    if (s === 2) {
+      if (!lines().length && !val("other_needs")) { $("items-err").hidden = false; ok = false; first = $("other_needs"); }
+    }
+    if (s === 3) {
+      var f = radio("fulfillment");
+      chk(form.querySelector('input[name="fulfillment"]'), !f);
+      chk($("delivery_address"), f === "Delivery" && val("delivery_address").length < 8);
+      chk($("needed_by"), !!val("needed_by") && val("needed_by") < today());
+    }
+    if (s === 4) { chk($("consent"), !$("consent").checked); }
+    if (first) first.focus();
+    return ok;
+  }
+  form.addEventListener("input", function (e) { var w = e.target.closest(".fw.bad"); if (w && w.id !== "items-err") w.classList.remove("bad"); if (e.target.id === "other_needs") $("items-err").hidden = true; });
+  form.addEventListener("change", function (e) {
+    if (e.target.name === "fulfillment") $("addr").hidden = radio("fulfillment") !== "Delivery";
+    var w = e.target.closest(".fw.bad"); if (w && w.id !== "items-err") w.classList.remove("bad");
+  });
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  $("needed_by").min = today();
+
+  // ---- Steps --------------------------------------------------------------
+  function show(n) {
+    step = n;
+    Array.prototype.forEach.call(form.querySelectorAll("[data-step]"), function (el) { el.hidden = Number(el.getAttribute("data-step")) !== n; });
+    Array.prototype.forEach.call($("steps").children, function (li) {
+      var s = Number(li.getAttribute("data-s"));
+      li.className = s === n ? "on" : s < n ? "done" : "";
+      if (s === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    $("back").hidden = n === 1;
+    $("next").textContent = n === 4 ? "Send request" : "Continue";
+    $("alert").hidden = true;
+    if (n === 4) renderReview();
+    updateBar();
+    window.scrollTo(0, 0);
+    var h = form.querySelector('[data-step="' + n + '"] h2'); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+  function updateBar() {
+    var n = lines().length, u = totalUnits();
+    $("count").innerHTML = n ? "<b>" + u + "</b> unit" + (u === 1 ? "" : "s") + " across <b>" + n + "</b> item" + (n === 1 ? "" : "s") : "No items chosen yet";
+  }
+  function sumTable(el) {
+    var ls = lines();
+    if (!ls.length) { el.innerHTML = ""; return; }
+    el.innerHTML = '<thead><tr><th>Item</th><th class="n">Quantity</th></tr></thead><tbody>' +
+      ls.map(function (l) { return "<tr><td>" + esc(l.name) + '<div style="color:var(--muted);font-size:13px">' + esc(l.category) + "</div></td><td class=\"n\">" + l.qty + (l.unit ? " " + esc(String(l.unit).toLowerCase()) : "") + "</td></tr>"; }).join("") +
+      '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + totalUnits() + "</b></td></tr></tfoot>";
+  }
+  function prettyPhone() { var d = phoneDigits(); return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6); }
+  function renderReview() {
+    sumTable($("sum"));
+    var o = val("other_needs");
+    $("sum-other").hidden = !o;
+    $("sum-other").innerHTML = o ? "<b>Also requested:</b> " + esc(o) : "";
+    var rows = [
+      ["Name", val("first_name") + " " + val("last_name")],
+      ["Phone", prettyPhone()],
+      ["Email", val("email")],
+      ["Request for", radio("requesting_for")],
+      ["Organization", val("organization")],
+      ["People helped", val("people_served")],
+      ["Receive by", radio("fulfillment")],
+      ["Address", radio("fulfillment") === "Delivery" ? val("delivery_address") : ""],
+      ["Needed by", val("needed_by")],
+      ["Urgency", $("urgency").value],
+      ["Notes", val("notes")]
+    ];
+    $("rev").innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("");
+  }
+
+  // ---- Send ---------------------------------------------------------------
+  function requestId() {
+    var d = new Date(), a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = "";
+    for (var i = 0; i < 4; i++) r += a[Math.floor(Math.random() * a.length)];
+    return "RR-" + String(d.getFullYear()).slice(2) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + r;
+  }
+  function clean(s) { return String(s).replace(/[<>]/g, "").replace(/\s+\n/g, "\n").trim(); }
+  function payload() {
+    var ls = lines(), first = clean(val("first_name")), last = clean(val("last_name"));
+    var deliver = radio("fulfillment") === "Delivery";
+    return {
+      request_id: requestId(),
+      first_name: first, last_name: last, full_name: first + " " + last,
+      email: val("email").toLowerCase(),
+      phone: "+1" + phoneDigits(),
+      requesting_for: radio("requesting_for"),
+      organization: clean(val("organization")) || "None given",
+      people_served: String(Number(val("people_served"))),
+      items_text: ls.length ? ls.map(function (l) { return l.qty + " x " + l.name + (l.unit ? " (" + String(l.unit).toLowerCase() + ")" : "") + " [" + l.code + "]"; }).join("\n") : "No listed items chosen",
+      items_short: ls.length ? ls.map(function (l) { return l.qty + " " + l.name; }).join(", ") : "Other items (see notes)",
+      items_data: ls.map(function (l) { return l.code + ":" + l.qty; }).join("|"),
+      line_count: String(ls.length),
+      total_units: String(totalUnits()),
+      other_needs: clean(val("other_needs")) || "None",
+      fulfillment: radio("fulfillment"),
+      delivery_address: deliver ? clean(val("delivery_address")) : "Not needed - pickup",
+      needed_by: val("needed_by") || "No date given",
+      urgency: $("urgency").value,
+      notes: clean(val("notes")) || "None",
+      consent: "Yes - agreed to text and email about this request",
+      submitted_at: new Date().toISOString(),
+      source: "Resource Request Form"
+    };
+  }
+  function fail(msg) {
+    sending = false; $("next").disabled = false; $("next").textContent = "Send request";
+    $("alert").textContent = msg; $("alert").hidden = false; window.scrollTo(0, 0);
+  }
+  function send() {
+    if (sending) return;
+    if ($("website").value || Date.now() - startedAt < 4000) { return fail("Something went wrong. Please try again in a moment."); }
+    if (!/^https:\/\//.test(CONFIG.webhookUrl)) { return fail("This form is not connected yet. Please call " + CONFIG.helpPhone + " to make your request."); }
+    sending = true; $("next").disabled = true; $("next").textContent = "Sending…";
+    var data = payload();
+    fetch(CONFIG.webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw new Error("status " + r.status); finish(data); })
+      .catch(function () { fail("We could not send your request. Check your connection and try again, or call " + CONFIG.helpPhone + "."); });
+  }
+  function finish(data) {
+    sending = false;
+    Array.prototype.forEach.call(form.querySelectorAll("[data-step]"), function (el) { el.hidden = true; });
+    $("steps").hidden = true; $("bar").hidden = true;
+    $("done-no").textContent = data.request_id;
+    $("done-email").textContent = data.email;
+    $("done-phone").textContent = prettyPhone();
+    sumTable($("done-sum"));
+    $("done").hidden = false; window.scrollTo(0, 0); $("done").focus({ preventScroll: true });
+  }
+
+  $("next").addEventListener("click", function () {
+    if (!validate(step)) return;
+    if (step < 4) show(step + 1); else send();
+  });
+  $("back").addEventListener("click", function () { if (step > 1) show(step - 1); });
+  $("again").addEventListener("click", function () { window.location.reload(); });
+
+  loadCatalog();
+  show(1);
+})();
+</script>
+</body>
+</html>

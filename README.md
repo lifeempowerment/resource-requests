@@ -1,2 +1,47 @@
-# resource-requests
-Vital Signs Ministry resource request form and inventory sync
+# Vital Signs Ministry: Resource Requests
+
+A public request form plus an inventory sync, built around the Vital Signs Go High Level (GHL) account.
+
+## How it works
+
+1. **Inventory lives in GHL.** Open GHL, then **Resource Items** in the left menu. Each item has a code, category, quantity on hand, limit per request, low stock level, partner source, storage location and more.
+2. **People request items on the form** (`index.html`, hosted with GitHub Pages). The form shows only items marked *Active* that have stock available.
+3. **The form sends the request to GHL.** A GHL workflow creates or updates the contact, adds a card to the **Resource Requests** pipeline (stage: New Request), then:
+   - texts and emails the requester a confirmation
+   - texts and emails staff the full request
+4. **Staff move the card** through the pipeline. Moving it to *Approved*, *Ready for Pickup / Delivery*, *Fulfilled* or *Denied / Cancelled* automatically texts and emails the requester.
+5. **Stock updates itself.** Every 10 minutes, `scripts/sync_inventory.py` runs on GitHub and:
+   - subtracts items on *Fulfilled* cards from Quantity On Hand (once per card)
+   - counts items on open cards as Reserved
+   - rewrites `catalog.json`, which is what the public form reads
+
+## Day to day
+
+| I want to... | Do this |
+| --- | --- |
+| Add stock from a partner delivery | GHL > Resource Items > open the item > raise **Quantity On Hand** (and Total Received, Last Received Date) |
+| Add a new item | GHL > Resource Items > Add. Give it a unique **Item Code** and set **Listing Status** to Active |
+| Hide an item from the public | Set **Listing Status** to Hidden |
+| Do a physical count | Correct **Quantity On Hand**, set **Last Counted Date** |
+| Approve or fill a request | GHL > Opportunities > Resource Requests pipeline > drag the card to the next stage |
+
+Do not edit **Quantity Reserved** or the **Stock Deducted** field on cards by hand. The sync owns those.
+
+## One-time setup: the sync token
+
+The sync needs a GHL Private Integration token, stored as a GitHub secret. Nobody else should ever see it.
+
+1. In GHL (Vital Signs sub-account): **Settings > Private Integrations > Create new integration**. Name it "Resource inventory sync".
+2. Scopes: View and Edit Objects Schema/Records (objects), View and Edit Opportunities, View Custom Fields, View Locations custom fields.
+3. Copy the token.
+4. In this GitHub repository: **Settings > Secrets and variables > Actions > New repository secret**. Name: `GHL_TOKEN`. Paste the token as the value.
+5. Go to the **Actions** tab > **Sync inventory** > **Run workflow** to test.
+
+Until this is done, the form still works and requests still reach GHL, but the item list on the form is whatever is in `catalog.json` and stock does not update on its own.
+
+## Files
+
+- `index.html`: the public form (settings are in the `CONFIG` block near the bottom)
+- `catalog.json`: the item list the form shows (written by the sync)
+- `scripts/sync_inventory.py`: the inventory sync
+- `.github/workflows/sync-inventory.yml`: runs the sync every 10 minutes
