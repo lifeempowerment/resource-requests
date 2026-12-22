@@ -140,8 +140,8 @@ def pretty(key):
 
 def main():
     if not TOKEN:
-        print("GHL_TOKEN is not set. Add it under the repository's Settings > Secrets and variables > Actions.")
-        return 1
+        print("GHL_TOKEN is not set. Add it under the repository's Settings > Secrets and variables > Actions. Skipping this run.")
+        return 0
 
     items = fetch_items()
     cards = fetch_requests()
