@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-23T07:38:28Z",
+  "synced_at": "2026-12-23T07:45:08Z",
   "items": [
     {
       "code": "BED-001",
@@ -26,14 +26,14 @@
       "category": "Food & Pantry",
       "unit": "Box",
       "listing": "active",
-      "on_hand": 19,
+      "on_hand": 12,
       "reserved": 0,
-      "available": 19,
+      "available": 12,
       "low_level": 4,
       "max_per_request": 3,
       "status": "ok",
-      "total_received": 22,
-      "total_distributed": 3,
+      "total_received": 12,
+      "total_distributed": 0,
       "last_received": "2026-12-23",
       "last_counted": "",
       "location": "Example shelf",
@@ -45,9 +45,9 @@
       "category": "Hygiene & Personal Care",
       "unit": "Kit",
       "listing": "active",
-      "on_hand": 20,
-      "reserved": 2,
-      "available": 18,
+      "on_hand": 25,
+      "reserved": 0,
+      "available": 25,
       "low_level": 5,
       "max_per_request": 2,
       "status": "ok",
@@ -62,21 +62,14 @@
   "requests": {
     "by_stage": {
       "New Request": 0,
-      "Under Review": 1,
+      "Under Review": 0,
       "Approved": 0,
       "Ready for Pickup / Delivery": 0
     },
-    "open": [
-      {
-        "number": "RR-TEST-OPEN",
-        "stage": "Under Review",
-        "units": 2,
-        "created": "2026-12-23"
-      }
-    ],
-    "fulfilled_7d": 1
+    "open": [],
+    "fulfilled_7d": 0
   },
   "deliveries_waiting": 0,
-  "counts_waiting": 2,
+  "counts_waiting": 0,
   "problems": []
 }

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T07:37:13Z",
+  "updated_at": "2026-12-23T07:45:08Z",
   "items": [
     {
       "code": "BED-001",
@@ -16,7 +16,7 @@
       "category": "Food & Pantry",
       "description": "Shelf-stable food for about one week for one person.",
       "unit": "Box",
-      "available": 19,
+      "available": 12,
       "max": 3
     },
     {
@@ -25,7 +25,7 @@
       "category": "Hygiene & Personal Care",
       "description": "Soap, shampoo, toothbrush, toothpaste and deodorant.",
       "unit": "Kit",
-      "available": 18,
+      "available": 25,
       "max": 2
     }
   ]
