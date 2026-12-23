@@ -470,7 +470,7 @@
       items_text: ls.map(lineText).join("\n"),
       items_data: ls.map(function (it) { return it.code + ":" + counts[it.code]; }).join("|"),
       line_count: String(ls.length),
-      changed_count: live ? String(changed().length) : "unknown",
+      changed_count: live ? String(changed().length) : "an unknown number",
       total_units: String(ls.reduce(function (s, it) { return s + counts[it.code]; }, 0)),
       notes: clean(val("notes")) || "None",
       submitted_at: new Date().toISOString(),
