@@ -10,7 +10,7 @@ A public request form plus an inventory sync, built around the Vital Signs Go Hi
    - texts and emails the requester a confirmation
    - texts and emails staff the full request
 4. **Staff move the card** through the pipeline. Moving it to *Approved*, *Ready for Pickup / Delivery*, *Fulfilled* or *Denied / Cancelled* automatically texts and emails the requester.
-5. **Stock updates itself.** Every 10 minutes, `scripts/sync_inventory.py` runs on GitHub and:
+5. **Stock updates itself.** About once an hour, `scripts/sync_inventory.py` runs on GitHub (it is scheduled every 10 minutes, but GitHub usually runs it every 30 to 60) and:
    - subtracts items on *Fulfilled* cards from Quantity On Hand (once per card)
    - counts items on open cards as Reserved
    - rewrites `catalog.json`, which is what the public form reads
@@ -56,4 +56,4 @@ Until this is done, the form still works and requests still reach GHL, but the i
 - `items-all.json`: every item, without quantities, for the delivery page (written by the sync)
 - `sync-state.json`: which alerts were already sent (written by the sync)
 - `scripts/sync_inventory.py`: the inventory sync
-- `.github/workflows/sync-inventory.yml`: runs the sync every 10 minutes
+- `.github/workflows/sync-inventory.yml`: runs the sync on a schedule
