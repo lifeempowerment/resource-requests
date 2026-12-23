@@ -2,6 +2,16 @@
 
 A public request form plus an inventory sync, built around the Vital Signs Go High Level (GHL) account.
 
+## Addresses
+
+| Page | Address to share | Who it is for |
+|---|---|---|
+| Request form | https://resourcerequest.vitalsignsministry.org | The public |
+| Inventory dashboard | https://inventorydashboard.vitalsignsministry.org | Staff only |
+| Delivery log | https://deliverylog.vitalsignsministry.org | Staff only |
+
+These are redirects set in GHL (Settings > Domains & URL Redirects > vitalsignsministry.org > URL Redirects). Each one forwards to the page hosted at `lifeempowerment.github.io/resource-requests/`, so the browser's address bar shows that address once the page opens.
+
 ## How it works
 
 1. **Inventory lives in GHL.** Open GHL, then **Resource Items** in the left menu. Each item has a code, category, quantity on hand, limit per request, low stock level, partner source, storage location and more.
