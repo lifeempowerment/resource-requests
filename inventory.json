@@ -1,4 +1,75 @@
 {
-  "synced_at": null,
-  "items": []
+  "synced_at": "2026-12-23T07:30:39Z",
+  "items": [
+    {
+      "code": "BED-001",
+      "name": "Twin Blanket (EXAMPLE)",
+      "category": "Bedding & Linens",
+      "unit": "Each",
+      "listing": "active",
+      "on_hand": 4,
+      "reserved": 0,
+      "available": 4,
+      "low_level": 5,
+      "max_per_request": 1,
+      "status": "low",
+      "total_received": 4,
+      "total_distributed": 0,
+      "last_received": "",
+      "last_counted": "",
+      "location": "Example shelf",
+      "partner": "Example partner"
+    },
+    {
+      "code": "FOOD-001",
+      "name": "Pantry Food Box (EXAMPLE)",
+      "category": "Food & Pantry",
+      "unit": "Box",
+      "listing": "active",
+      "on_hand": 12,
+      "reserved": 0,
+      "available": 12,
+      "low_level": 4,
+      "max_per_request": 3,
+      "status": "ok",
+      "total_received": 12,
+      "total_distributed": 0,
+      "last_received": "",
+      "last_counted": "",
+      "location": "Example shelf",
+      "partner": "Example partner"
+    },
+    {
+      "code": "HYG-001",
+      "name": "Hygiene Kit (EXAMPLE)",
+      "category": "Hygiene & Personal Care",
+      "unit": "Kit",
+      "listing": "active",
+      "on_hand": 25,
+      "reserved": 0,
+      "available": 25,
+      "low_level": 5,
+      "max_per_request": 2,
+      "status": "ok",
+      "total_received": 25,
+      "total_distributed": 0,
+      "last_received": "",
+      "last_counted": "",
+      "location": "Example shelf",
+      "partner": "Example partner"
+    }
+  ],
+  "requests": {
+    "by_stage": {
+      "New Request": 0,
+      "Under Review": 0,
+      "Approved": 0,
+      "Ready for Pickup / Delivery": 0
+    },
+    "open": [],
+    "fulfilled_7d": 0
+  },
+  "deliveries_waiting": 0,
+  "counts_waiting": 0,
+  "problems": []
 }
