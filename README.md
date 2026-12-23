@@ -19,6 +19,8 @@ A public request form plus an inventory sync, built around the Vital Signs Go Hi
 
 - **Spanish:** the request form has an Español button. Answers still reach staff in English, with a "Prefers Spanish" note on the request. Requesters who use the Spanish form get their confirmation and status texts and emails in Spanish.
 - **Partner deliveries:** staff log a delivery on `receive.html` (same address as the form, ending in `/receive.html`). It emails the team and adds a card to the **Partner Deliveries** pipeline. Stock goes up only after someone drags the card to **Confirmed - Add to Stock**.
+- **Inventory dashboard:** `admin.html` (same address as the form, ending in `/admin.html`) shows every item with on hand, promised and available numbers, what is low or out, and how many requests, deliveries and counts are waiting. It can be printed or downloaded as a spreadsheet. Numbers come from `inventory.json`, refreshed about once an hour.
+- **Taking inventory:** on the dashboard, open **Take inventory**, type what is on the shelf and send. It emails the team and adds a card to the **Stock Counts** pipeline. Quantity On Hand changes only after someone drags the card to **Confirmed - Apply Count**. A confirmed count is the final word: it replaces the on-hand number, so confirm waiting deliveries first.
 - **Low-stock alerts:** when an item drops to its Low Stock Level, or runs out, staff get one email and an in-app alert.
 - **Weekly summary:** every Monday morning staff get an email with the week's requests, deliveries and what needs restocking.
 
@@ -31,7 +33,8 @@ Alerts and the weekly summary need two things: the `GHL_TOKEN` secret below, and
 | Add stock from a partner delivery | Log it on the delivery page (`/receive.html`), then drag the card to **Confirmed - Add to Stock** in the Partner Deliveries pipeline. Or edit **Quantity On Hand** by hand in Resource Items |
 | Add a new item | GHL > Resource Items > Add. Give it a unique **Item Code** and set **Listing Status** to Active |
 | Hide an item from the public | Set **Listing Status** to Hidden |
-| Do a physical count | Correct **Quantity On Hand**, set **Last Counted Date** |
+| Do a physical count | Dashboard (`/admin.html`) > **Take inventory**, then drag the card to **Confirmed - Apply Count** in the Stock Counts pipeline |
+| See everything in stock | Open the dashboard (`/admin.html`) |
 | Approve or fill a request | GHL > Opportunities > Resource Requests pipeline > drag the card to the next stage |
 
 Do not edit **Quantity Reserved** or the **Stock Deducted** field on cards by hand. The sync owns those.
@@ -52,6 +55,8 @@ Until this is done, the form still works and requests still reach GHL, but the i
 
 - `index.html`: the public form (settings are in the `CONFIG` block near the bottom)
 - `receive.html`: the staff delivery-log page
+- `admin.html`: the staff inventory dashboard and stock count page
+- `inventory.json`: the full stock picture the dashboard shows (written by the sync)
 - `catalog.json`: the item list the form shows (written by the sync)
 - `items-all.json`: every item, without quantities, for the delivery page (written by the sync)
 - `sync-state.json`: which alerts were already sent (written by the sync)
