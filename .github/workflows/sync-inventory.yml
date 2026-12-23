@@ -33,7 +33,7 @@ jobs:
         run: python scripts/sync_inventory.py
       - name: Save the updated lists
         run: |
-          git add catalog.json items-all.json sync-state.json 2>/dev/null || true
+          git add catalog.json items-all.json inventory.json sync-state.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git config user.name "inventory-sync"
             git config user.email "inventory-sync@users.noreply.github.com"
