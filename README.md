@@ -17,7 +17,7 @@ A public request form plus an inventory sync, built around the Vital Signs Go Hi
 
 ## Extras
 
-- **Spanish:** the request form has an Español button. Answers still reach staff in English, with a "Prefers Spanish" note on the request. Confirmation texts and emails are in English for now.
+- **Spanish:** the request form has an Español button. Answers still reach staff in English, with a "Prefers Spanish" note on the request. Requesters who use the Spanish form get their confirmation and status texts and emails in Spanish.
 - **Partner deliveries:** staff log a delivery on `receive.html` (same address as the form, ending in `/receive.html`). It emails the team and adds a card to the **Partner Deliveries** pipeline. Stock goes up only after someone drags the card to **Confirmed - Add to Stock**.
 - **Low-stock alerts:** when an item drops to its Low Stock Level, or runs out, staff get one email and an in-app alert.
 - **Weekly summary:** every Monday morning staff get an email with the week's requests, deliveries and what needs restocking.
