@@ -11,7 +11,11 @@ Runs in GitHub Actions on a schedule. Each run:
      to "Confirmed - Add to Stock", and marks those cards as added.
   6. Writes catalog.json (the list the public form shows) and items-all.json
      (the list the staff delivery-log page shows).
-  7. Sends staff a notice when an item drops to its low-stock level or runs
+  7. Applies stock counts that staff confirmed on the Stock Counts pipeline:
+     Quantity On Hand is set to the counted number, once per card.
+  8. Writes inventory.json, the full picture the staff dashboard (admin.html)
+     shows.
+  9. Sends staff a notice when an item drops to its low-stock level or runs
      out, and a weekly summary on Mondays. Notices go to the Go High Level
      webhook in NOTICE_WEBHOOK_URL (a repository variable).
 
@@ -44,10 +48,23 @@ FIELD_DEDUCTED = "avA6yiWKtY8tpMHLaFnc"     # filled in by this script
 DELIVERY_PIPELINE_ID = "aJJbTHgE0lipGQRT9O0f"
 STAGE_DELIVERY_CONFIRMED = "6e9a5fa7-72ea-492b-ba04-b6ed9b8e74ef"
 
+# Stock Counts pipeline
+COUNT_PIPELINE_ID = "FlBDGuBURhE6YJrzUEj6"
+STAGE_COUNT_CONFIRMED = "fdb0d172-e657-49f9-8330-cfbac975ab82"
+STAGE_COUNT_REJECTED = "146b20c7-3476-4eb8-b18b-6c9c0fca5fa6"
+STAGE_DELIVERY_REJECTED = "f24bbeb0-5444-4f1b-b75c-6b426a30afa7"
+STAGE_NAMES = {
+    "83676c74-766b-4a13-86a5-6b047df38333": "New Request",
+    "d9e62763-a4cc-4a48-a962-7934833d03a9": "Under Review",
+    "4ead48f7-f213-4df0-9a9a-eb43aad7f78a": "Approved",
+    "9751c9da-c2a5-487e-9e49-a46edbc1fb08": "Ready for Pickup / Delivery",
+}
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CATALOG_PATH = os.path.join(ROOT, "catalog.json")
 ITEMS_ALL_PATH = os.path.join(ROOT, "items-all.json")
 STATE_PATH = os.path.join(ROOT, "sync-state.json")
+INVENTORY_PATH = os.path.join(ROOT, "inventory.json")
 NOTICE_URL = os.environ.get("NOTICE_WEBHOOK_URL", "").strip()
 FORCE_WEEKLY = os.environ.get("FORCE_WEEKLY") == "1"
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
@@ -133,6 +150,23 @@ def parse_codes(text):
         code, qty = code.strip().upper(), num(qty.strip())
         if code and qty > 0:
             out[code] = out.get(code, 0) + qty
+    return out
+
+
+def parse_counts(text):
+    """Like parse_codes, but a count of 0 is kept: 'HYG-001:0' means none on the shelf."""
+    out = {}
+    for part in text.replace("\n", "|").replace(",", "|").split("|"):
+        if ":" not in part:
+            continue
+        code, _, qty = part.rpartition(":")
+        code, qty = code.strip().upper(), qty.strip()
+        try:
+            qty = int(float(qty))
+        except ValueError:
+            continue
+        if code and qty >= 0:
+            out[code] = qty
     return out
 
 
@@ -227,6 +261,11 @@ def main():
     items = fetch_items()
     cards = fetch_cards(PIPELINE_ID)
     deliveries = fetch_cards(DELIVERY_PIPELINE_ID)
+    try:
+        counts = fetch_cards(COUNT_PIPELINE_ID)
+    except RuntimeError as err:  # never let the count board block requests and deliveries
+        print("Note: could not read the Stock Counts pipeline (%s)" % err)
+        counts = []
     labels = option_labels()
     state = load_json(STATE_PATH, {})
     print("Read %d inventory items, %d request cards and %d delivery cards."
@@ -243,6 +282,7 @@ def main():
     received = {c: num(it["properties"].get("total_received")) for c, it in by_code.items()}
     reserved = {c: 0 for c in by_code}
     got_delivery = set()
+    got_count = set()
     problems = []
     today = now().strftime("%Y-%m-%d")
 
@@ -295,6 +335,29 @@ def main():
                 else:
                     problems.append("%s: item code %s is not in inventory" % (card.get("name"), code))
 
+    # Stock counts that staff confirmed: set Quantity On Hand to the counted
+    # number, once per card. Runs after deliveries and fulfilled requests, so
+    # the count is the final word. Oldest card first, so the newest count wins.
+    for card in sorted(counts, key=lambda c: str(c.get("createdAt") or "")):
+        if card.get("pipelineStageId") != STAGE_COUNT_CONFIRMED or field(card, FIELD_DEDUCTED):
+            continue
+        counted = parse_counts(field(card, FIELD_ITEM_CODES))
+        if not counted:
+            continue
+        print("Applying stock count %s: %s" % (card.get("name"), counted))
+        if not DRY_RUN:
+            api("PUT", "/opportunities/" + card["id"],
+                body={"customFields": [{"id": FIELD_DEDUCTED,
+                                        "field_value": "Count applied " + now().strftime("%Y-%m-%d %H:%M UTC")}]})
+        for code, qty in counted.items():
+            if code not in by_code:
+                problems.append("%s: item code %s is not in inventory" % (card.get("name"), code))
+                continue
+            if on_hand[code] != qty:
+                print("  %s: %d -> %d" % (code, on_hand[code], qty))
+            on_hand[code] = qty
+            got_count.add(code)
+
     for code, it in by_code.items():
         props = it["properties"]
         change = {}
@@ -317,6 +380,12 @@ def main():
                             body={"properties": {"last_received_date": today}})
                     except RuntimeError as err:
                         print("Note: could not set Last Received Date for %s (%s)" % (code, err))
+        if code in got_count and not DRY_RUN:
+            try:
+                api("PUT", "/objects/%s/records/%s" % (OBJECT_KEY, it["id"]), query={"locationId": LOCATION_ID},
+                    body={"properties": {"last_counted_date": today}})
+            except RuntimeError as err:
+                print("Note: could not set Last Counted Date for %s (%s)" % (code, err))
 
     catalog = []
     for code, it in sorted(by_code.items()):
@@ -457,6 +526,61 @@ def main():
                 % (len(new), len(filled), len(confirmed), len(current)),
                 "Open the Resource Requests and Partner Deliveries pipelines in the CRM for the details."):
             state["last_weekly"] = week
+
+    # The full picture for the staff dashboard (admin.html). Written every run
+    # so the dashboard can show when the numbers were last checked.
+    def label(kind, props):
+        return labels.get(kind, {}).get(props.get(kind)) or pretty(props.get(kind))
+
+    rows = []
+    for code, it in sorted(by_code.items()):
+        props = it["properties"]
+        listing = str(props.get("listing_status") or "")
+        left = on_hand[code] - reserved[code]
+        rows.append({
+            "code": code,
+            "name": str(props.get("item_name") or code),
+            "category": label("category", props) or "Other",
+            "unit": label("unit", props),
+            "listing": listing,
+            "on_hand": on_hand[code],
+            "reserved": reserved[code],
+            "available": max(0, left),
+            "low_level": num(props.get("low_stock_level")),
+            "max_per_request": num(props.get("max_per_request")),
+            "status": stock_state(left, num(props.get("low_stock_level"))) if listing != "discontinued" else "off",
+            "total_received": received[code],
+            "total_distributed": distributed[code],
+            "last_received": today if code in got_delivery else str(props.get("last_received_date") or "")[:10],
+            "last_counted": today if code in got_count else str(props.get("last_counted_date") or "")[:10],
+            "location": str(props.get("storage_location") or ""),
+            "partner": str(props.get("partner_source") or ""),
+        })
+    by_stage = {name: 0 for name in STAGE_NAMES.values()}
+    open_list = []
+    for c in cards:
+        stage = STAGE_NAMES.get(c.get("pipelineStageId"))
+        if not stage or c.get("status") != "open":
+            continue
+        by_stage[stage] += 1
+        # Request number, stage and units only. No names or contact details: this file is public.
+        open_list.append({"number": str(c.get("name") or "").split(" - ")[0][:20], "stage": stage,
+                          "units": sum(parse_codes(field(c, FIELD_ITEM_CODES)).values()),
+                          "created": str(c.get("createdAt") or "")[:10]})
+    open_list.sort(key=lambda r: r["created"])
+    save_json(INVENTORY_PATH, {
+        "synced_at": now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "items": rows,
+        "requests": {"by_stage": by_stage, "open": open_list[:200],
+                     "fulfilled_7d": len([c for c in cards if c.get("pipelineStageId") == STAGE_FULFILLED
+                                          and within_days(c.get("lastStageChangeAt"), 7)])},
+        "deliveries_waiting": len([c for c in deliveries if c.get("status") == "open" and c.get("pipelineStageId")
+                                   not in (STAGE_DELIVERY_CONFIRMED, STAGE_DELIVERY_REJECTED)]),
+        "counts_waiting": len([c for c in counts if c.get("status") == "open" and c.get("pipelineStageId")
+                               not in (STAGE_COUNT_CONFIRMED, STAGE_COUNT_REJECTED)]),
+        "problems": problems[:50],
+    })
+    print("inventory.json written: %d items." % len(rows))
 
     if load_json(STATE_PATH, {}) != state:
         save_json(STATE_PATH, state)
