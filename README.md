@@ -8,6 +8,7 @@ A public request form plus an inventory sync, built around the Vital Signs Go Hi
 |---|---|---|
 | Request form | https://resourcerequest.vitalsignsministry.org | The public |
 | Inventory dashboard | https://inventorydashboard.vitalsignsministry.org | Staff only |
+| Partner sign-up | https://resourcepartner.vitalsignsministry.org | Churches, ministries and nonprofits |
 | Delivery log | https://deliverylog.vitalsignsministry.org | Staff only |
 
 These are redirects set in GHL (Settings > Domains & URL Redirects > vitalsignsministry.org > URL Redirects). Each one forwards to the page hosted at `lifeempowerment.github.io/resource-requests/`, so the browser's address bar shows that address once the page opens.
@@ -36,6 +37,16 @@ These are redirects set in GHL (Settings > Domains & URL Redirects > vitalsignsm
 
 Alerts and the weekly summary need two things: the `GHL_TOKEN` secret below, and a repository **variable** named `NOTICE_WEBHOOK_URL` (Settings > Secrets and variables > Actions > Variables) holding the webhook address of the "Resource Inventory | Staff notices" workflow in GHL.
 
+## Partners and churches
+
+The bottom of the request form invites churches, ministries and nonprofits to register as a partner (`/partner.html`). The same page lets a current partner send a bulk request.
+
+1. The partner fills in the form: organization, contact person, who they serve, the bulk items and quantities they need, how often, and pickup or delivery.
+2. GHL saves the contact (tag `resource partner applicant`), adds a card to the **Resource Partners** pipeline in **New Application**, and saves the full form as a note.
+3. The team gets an email, a text and an in-app alert. The partner gets a text and an email with a reference number (`PA-...`).
+4. Staff drag the card to **Approved Partner** or **Declined**. Approved partners get the tag `resource partner` and instructions for sending bulk requests.
+5. The dashboard shows how many partner forms are waiting for review.
+
 ## Day to day
 
 | I want to... | Do this |
@@ -46,6 +57,8 @@ Alerts and the weekly summary need two things: the `GHL_TOKEN` secret below, and
 | Do a physical count | Dashboard (`/admin.html`) > **Take inventory**, then drag the card to **Confirmed - Apply Count** in the Stock Counts pipeline |
 | See everything in stock | Open the dashboard (`/admin.html`) |
 | Approve or fill a request | GHL > Opportunities > Resource Requests pipeline > drag the card to the next stage |
+| Review a church or partner that signed up | GHL > Opportunities > **Resource Partners** pipeline. Drag the card to **Approved Partner** (they get a text and an email) or **Declined** (they get an email) |
+| Fill a partner's bulk request | Arrange it with the partner, hand the items over, then record what left the shelf with **Take inventory** on the dashboard. Bulk items are not taken out of stock automatically |
 
 Do not edit **Quantity Reserved** or the **Stock Deducted** field on cards by hand. The sync owns those.
 
@@ -66,6 +79,7 @@ Until this is done, the form still works and requests still reach GHL, but the i
 - `index.html`: the public form (settings are in the `CONFIG` block near the bottom)
 - `receive.html`: the staff delivery-log page
 - `admin.html`: the staff inventory dashboard and stock count page
+- `partner.html`: the partner and church sign-up and bulk request form
 - `inventory.json`: the full stock picture the dashboard shows (written by the sync)
 - `catalog.json`: the item list the form shows (written by the sync)
 - `items-all.json`: every item, without quantities, for the delivery page (written by the sync)

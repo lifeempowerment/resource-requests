@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Churches, ministries and nonprofits: register as a Vital Signs Ministry resource partner and request bulk items for people coming home.">
+<title>Partner With Us | Vital Signs Ministry</title>
+<style>
+  :root {
+    --ink: #1c2a33;
+    --muted: #5a6670;
+    --line: #d9e0e4;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --brand: #0f5c4e;
+    --brand-dark: #0a4439;
+    --brand-tint: #e6f2ef;
+    --warn: #8a5a00;
+    --warn-tint: #fdf3dc;
+    --bad: #a3271f;
+    --bad-tint: #fbe9e7;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header.top { background: var(--brand); color: #fff; padding: 22px 16px 20px; }
+  header.top .in, main, footer.foot { max-width: 760px; margin: 0 auto; }
+  header.top .org { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  header.top h1 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; }
+  header.top p { margin: 0; opacity: .92; font-size: 15px; }
+  main { padding: 16px 16px 120px; }
+
+  .steps { display: flex; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+  .steps li { flex: 1; font-size: 12px; color: var(--muted); padding-top: 8px; border-top: 4px solid var(--line); }
+  .steps li.on { border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
+  .steps li.done { border-color: var(--brand); }
+  .steps li span { display: none; }
+  @media (min-width: 560px) { .steps li span { display: inline; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .grid { display: grid; gap: 12px; }
+  @media (min-width: 560px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+
+  label.f { display: block; font-size: 14px; font-weight: 600; }
+  label.f .opt { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=tel], input[type=email], input[type=date], input[type=number], input[type=search], select, textarea {
+    width: 100%; margin-top: 5px; padding: 11px 12px; font: inherit; color: var(--ink);
+    background: #fff; border: 1px solid #b9c3c9; border-radius: 8px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, .choice input:focus-visible + span {
+    outline: 3px solid #7cc4b5; outline-offset: 1px;
+  }
+  .err { color: var(--bad); font-size: 13px; margin-top: 4px; display: none; }
+  .bad input, .bad select, .bad textarea { border-color: var(--bad); }
+  .bad .err { display: block; }
+
+  .choices { display: grid; gap: 8px; margin-top: 6px; }
+  @media (min-width: 560px) { .choices.two { grid-template-columns: 1fr 1fr; } }
+  .choice { position: relative; display: block; }
+  .choice input { position: absolute; opacity: 0; }
+  .choice span { display: block; padding: 11px 12px; border: 1px solid #b9c3c9; border-radius: 8px; background: #fff; cursor: pointer; font-size: 15px; }
+  .choice input:checked + span { border-color: var(--brand); background: var(--brand-tint); font-weight: 600; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .toolbar input[type=search] { flex: 1 1 220px; margin-top: 0; }
+  .toolbar select { flex: 0 1 220px; margin-top: 0; }
+  .cat { margin: 18px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-dark); }
+  .item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .item .info { flex: 1; min-width: 0; }
+  .item .name { font-weight: 600; }
+  .item .desc { color: var(--muted); font-size: 14px; }
+  .item .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill.ok { background: var(--brand-tint); color: var(--brand-dark); }
+  .pill.low { background: var(--warn-tint); color: var(--warn); }
+  .pill.out { background: #eceff1; color: var(--muted); }
+  .qty { display: flex; align-items: center; gap: 0; flex: none; }
+  .qty button { width: 40px; height: 40px; border: 1px solid #b9c3c9; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
+  .qty button:first-child { border-radius: 8px 0 0 8px; }
+  .qty button:last-child { border-radius: 0 8px 8px 0; }
+  .qty button:disabled { color: #b9c3c9; cursor: not-allowed; }
+  .qty input { width: 52px; height: 40px; margin: 0; padding: 0; text-align: center; border-radius: 0; border-left: 0; border-right: 0; -moz-appearance: textfield; }
+  .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .item.picked .name { color: var(--brand-dark); }
+  .empty { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+
+  table.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.sum th, table.sum td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.sum th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  table.sum td.n, table.sum th.n { text-align: right; white-space: nowrap; }
+  dl.rev { margin: 0; display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 15px; }
+  dl.rev dt { color: var(--muted); }
+  dl.rev dd { margin: 0; word-break: break-word; }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; }
+  .bar .in { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .bar .count { flex: 1; font-size: 14px; color: var(--muted); }
+  .bar .count b { color: var(--ink); }
+  button.btn { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; }
+  button.btn:hover { background: var(--brand-dark); }
+  button.btn.ghost { background: #fff; color: var(--brand-dark); }
+  button.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  .note { background: var(--brand-tint); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .alert { background: var(--bad-tint); color: var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+  .done h2 { font-size: 24px; }
+  .reqno { display: inline-block; font: 700 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--brand-tint); color: var(--brand-dark); padding: 10px 14px; border-radius: 8px; margin: 6px 0 12px; }
+  footer.foot { padding: 0 16px 130px; color: var(--muted); font-size: 13px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .lang { float: right; margin: 0 0 8px 12px; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 40px; }
+  .lang:hover, .lang:focus-visible { background: rgba(255,255,255,.15); }
+  [hidden] { display: none !important; }
+  .staff { background: #fff4d6; color: #5c4300; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="org">Vital Signs Ministry</div>
+    <h1>Partner With Us</h1>
+    <p>For churches, ministries, nonprofits and programs that serve people coming home. Register as a partner and tell us which items you need in bulk.</p>
+  </div>
+</header>
+
+<main>
+  <div id="alert" class="alert" role="alert" hidden></div>
+
+  <form id="form" novalidate>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" id="website_hp" tabindex="-1" autocomplete="off"></label></div>
+
+    <div id="entry">
+      <div class="note" style="margin-bottom:14px">Need items for yourself or your household? Use the <a href="index.html">resource request form</a> instead.</div>
+
+      <section class="card">
+        <h2>What do you need today?</h2>
+        <p class="sub">Choose one.</p>
+        <div class="choices two fw" id="type-wrap" role="radiogroup" aria-label="What do you need today?">
+          <label class="choice"><input type="radio" name="request_type" value="New partner registration" checked><span>Register as a new partner</span></label>
+          <label class="choice"><input type="radio" name="request_type" value="Bulk request from a current partner"><span>Bulk request from a current partner</span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Your organization</h2>
+        <p class="sub">Tell us who you are.</p>
+        <div class="grid two">
+          <div class="fw"><label class="f">Organization name<input type="text" id="organization" maxlength="120" autocomplete="organization"></label><div class="err">Enter your organization's name.</div></div>
+          <div class="fw"><label class="f">Type of organization
+            <select id="org_type">
+              <option value="">Choose one</option>
+              <option>Church or ministry</option>
+              <option>Nonprofit</option>
+              <option>Reentry or transitional housing program</option>
+              <option>Shelter or outreach</option>
+              <option>Government or court program</option>
+              <option>Business</option>
+              <option>Other</option>
+            </select></label><div class="err">Choose a type.</div></div>
+          <div class="fw reg"><label class="f">Registered nonprofit or church?
+            <select id="nonprofit_status">
+              <option value="">Choose one</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>In progress</option>
+              <option>Not sure</option>
+            </select></label><div class="err">Choose one.</div></div>
+          <div class="fw reg"><label class="f">Website or social page <span class="opt">(optional)</span><input type="text" id="site" maxlength="160" autocomplete="url" placeholder="example.org"></label></div>
+        </div>
+        <div class="fw" style="margin-top:12px"><label class="f">Address <span class="opt" id="addr-opt">(street, city, state, ZIP)</span><input type="text" id="address" maxlength="200" autocomplete="street-address"></label><div class="err">Enter your organization's address.</div></div>
+      </section>
+
+      <section class="card">
+        <h2>Contact person</h2>
+        <p class="sub">We will text and email this person.</p>
+        <div class="grid two">
+          <div class="fw"><label class="f">First name<input type="text" id="first_name" maxlength="60" autocomplete="given-name"></label><div class="err">Enter a first name.</div></div>
+          <div class="fw"><label class="f">Last name<input type="text" id="last_name" maxlength="60" autocomplete="family-name"></label><div class="err">Enter a last name.</div></div>
+          <div class="fw"><label class="f">Role or title<input type="text" id="role" maxlength="80" autocomplete="organization-title" placeholder="Pastor, director, case manager"></label><div class="err">Enter your role.</div></div>
+          <div class="fw"><label class="f">Mobile phone<input type="tel" id="phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="(555) 555-5555"></label><div class="err">Enter a 10-digit phone number.</div></div>
+          <div class="fw"><label class="f">Email<input type="email" id="email" maxlength="120" autocomplete="email"></label><div class="err">Enter a valid email address.</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Who you serve</h2>
+        <p class="sub">This helps us share items fairly.</p>
+        <div class="grid two">
+          <div class="fw"><label class="f">Who do you serve?<input type="text" id="who_served" maxlength="200" placeholder="Men coming home from prison, families, veterans"></label><div class="err">Tell us who you serve.</div></div>
+          <div class="fw"><label class="f">About how many people each month?<input type="number" id="people_served" min="1" max="100000" inputmode="numeric"></label><div class="err">Enter a number.</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Bulk items you need</h2>
+        <p class="sub">Bulk items depend on what we have in stock. We will confirm what is available.</p>
+        <div class="fw" id="cat-wrap">
+          <div class="f" id="cat-label" style="font-size:14px;font-weight:600">Categories <span class="opt">(choose all that apply)</span></div>
+          <div class="choices two" id="cats" role="group" aria-labelledby="cat-label"></div>
+          <div class="err">Choose at least one category.</div>
+        </div>
+        <div class="fw" style="margin-top:14px"><label class="f">Items and quantities<textarea id="bulk_needs" maxlength="1500" placeholder="One per line. Example:&#10;50 hygiene kits&#10;20 food boxes&#10;30 blankets"></textarea></label><div class="err">List the items and how many you need.</div></div>
+        <div class="grid two" style="margin-top:12px">
+          <div class="fw"><label class="f">How often?
+            <select id="frequency">
+              <option value="">Choose one</option>
+              <option>One time</option>
+              <option>Monthly</option>
+              <option>Every few months</option>
+              <option>As needed</option>
+            </select></label><div class="err">Choose how often.</div></div>
+          <div class="fw"><label class="f">Pickup or delivery?
+            <select id="fulfillment">
+              <option value="">Choose one</option>
+              <option>We can pick up</option>
+              <option>We need delivery</option>
+              <option>Either works</option>
+            </select></label><div class="err">Choose one.</div></div>
+          <div class="fw reg"><label class="f">Do you have space to store items?
+            <select id="storage">
+              <option value="">Choose one</option>
+              <option>Yes</option>
+              <option>A little</option>
+              <option>No</option>
+            </select></label><div class="err">Choose one.</div></div>
+        </div>
+        <div class="fw" style="margin-top:14px"><label class="f">Anything else we should know? <span class="opt">(optional)</span><textarea id="notes" maxlength="800"></textarea></label></div>
+      </section>
+
+      <section class="card">
+        <div class="fw">
+          <label class="check"><input type="checkbox" id="consent"><span>I am authorized to speak for this organization. Items we receive will be given free of charge to people in need and will not be sold. I agree that Vital Signs Ministry may text and email me about this form.</span></label>
+          <div class="err">Please check the box to continue.</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card done" id="done" hidden tabindex="-1">
+      <h2>Thank you. We received your form.</h2>
+      <p style="margin:0">Your reference number</p>
+      <div class="reqno" id="done-no"></div>
+      <p>We sent a text and an email to confirm. A team member will review your form and contact you about what is available and how to arrange pickup or delivery.</p>
+      <p>Questions? Call <a href="tel:+18777204246">1-877-720-4246</a> and mention your reference number.</p>
+      <p style="margin:14px 0 0"><a href="index.html">Go to the resource request form</a></p>
+    </section>
+  </form>
+</main>
+
+<footer class="foot">
+  <p>Vital Signs Ministry · 7380 Spout Springs Rd, Suite 210-184, Flowery Branch, GA 30542 · <a href="tel:+18777204246">1-877-720-4246</a></p>
+</footer>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="count" id="count">Partner registration</div>
+    <button type="button" class="btn" id="next">Send form</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CONFIG = {
+    // Go High Level inbound webhook for the "Resource Partners | Registration or bulk request received" workflow.
+    webhookUrl: "https://services.leadconnectorhq.com/hooks/nUaIsosnzTDmS8kvVaof/webhook-trigger/7932df43-b02b-5edb-8150-625ae0b0e375",
+    categories: ["Food & pantry", "Hygiene & personal care", "Clothing & shoes", "Bedding & linens", "Household & kitchen", "Baby & family", "Work & school supplies", "Other"]
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), startedAt = Date.now(), sending = false;
+
+  function val(id) { return $(id).value.trim(); }
+  function clean(s) { return String(s).replace(/[<>]/g, "").replace(/[ \t]+\n/g, "\n").trim(); }
+  function digits(s) { var d = String(s).replace(/\D/g, ""); return d.length === 11 && d[0] === "1" ? d.slice(1) : d; }
+  function reqType() { var r = form.querySelector('input[name="request_type"]:checked'); return r ? r.value : "New partner registration"; }
+  function isBulk() { return reqType().indexOf("Bulk") === 0; }
+  function picked() { return Array.prototype.map.call($("cats").querySelectorAll("input:checked"), function (c) { return c.value; }); }
+
+  CONFIG.categories.forEach(function (c) {
+    var l = document.createElement("label"); l.className = "choice";
+    var i = document.createElement("input"); i.type = "checkbox"; i.value = c;
+    var s = document.createElement("span"); s.textContent = c;
+    l.appendChild(i); l.appendChild(s); $("cats").appendChild(l);
+  });
+
+  // A current partner sending a bulk request skips the registration-only questions.
+  function applyType() {
+    var bulk = isBulk();
+    Array.prototype.forEach.call(document.querySelectorAll(".reg"), function (el) { el.hidden = bulk; });
+    $("addr-opt").textContent = bulk ? "(optional, for delivery)" : "(street, city, state, ZIP)";
+    $("count").textContent = bulk ? "Bulk request" : "Partner registration";
+    document.querySelector("header.top h1").textContent = bulk ? "Partner Bulk Request" : "Partner With Us";
+  }
+  $("type-wrap").addEventListener("change", applyType);
+
+  function mark(el, bad) { var w = el.closest(".fw"); if (w) w.classList.toggle("bad", !!bad); return !bad; }
+  function validate() {
+    var ok = true, first = null, bulk = isBulk();
+    function chk(el, bad) { if (!mark(el, bad)) { ok = false; first = first || el; } }
+    chk($("organization"), val("organization").length < 2);
+    chk($("org_type"), !val("org_type"));
+    if (!bulk) chk($("nonprofit_status"), !val("nonprofit_status"));
+    chk($("address"), !bulk && val("address").length < 8);
+    chk($("first_name"), val("first_name").length < 1);
+    chk($("last_name"), val("last_name").length < 1);
+    chk($("role"), val("role").length < 2);
+    chk($("phone"), digits(val("phone")).length !== 10);
+    chk($("email"), !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")));
+    chk($("who_served"), val("who_served").length < 3);
+    var n = Number(val("people_served"));
+    chk($("people_served"), !(n >= 1 && n <= 100000));
+    if (!picked().length) { $("cat-wrap").classList.add("bad"); ok = false; first = first || $("cats").querySelector("input"); }
+    chk($("bulk_needs"), val("bulk_needs").length < 3);
+    chk($("frequency"), !val("frequency"));
+    chk($("fulfillment"), !val("fulfillment"));
+    if (!bulk) chk($("storage"), !val("storage"));
+    chk($("consent"), !$("consent").checked);
+    if (first) first.focus();
+    return ok;
+  }
+  form.addEventListener("input", function (e) { var w = e.target.closest(".fw.bad"); if (w) w.classList.remove("bad"); });
+  form.addEventListener("change", function (e) { var w = e.target.closest(".fw.bad"); if (w) w.classList.remove("bad"); });
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  function partnerId() {
+    var d = new Date(), a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = "";
+    for (var i = 0; i < 4; i++) r += a[Math.floor(Math.random() * a.length)];
+    return "PA-" + String(d.getFullYear()).slice(2) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + r;
+  }
+  function payload() {
+    var bulk = isBulk(), first = clean(val("first_name")), last = clean(val("last_name"));
+    return {
+      partner_id: partnerId(),
+      request_type: reqType(),
+      organization: clean(val("organization")),
+      org_type: val("org_type"),
+      nonprofit_status: bulk ? "Current partner" : val("nonprofit_status"),
+      first_name: first,
+      last_name: last,
+      full_name: first + " " + last,
+      role: clean(val("role")),
+      email: val("email").toLowerCase(),
+      phone: "+1" + digits(val("phone")),
+      address: clean(val("address")) || "None given",
+      website: bulk ? "Not asked" : (clean(val("site")) || "None"),
+      who_served: clean(val("who_served")),
+      people_served: String(Math.floor(Number(val("people_served")))),
+      categories: picked().join(", "),
+      bulk_needs: clean(val("bulk_needs")),
+      frequency: val("frequency"),
+      fulfillment: val("fulfillment"),
+      storage: bulk ? "Not asked" : val("storage"),
+      notes: clean(val("notes")) || "None",
+      consent: "Yes",
+      submitted_at: new Date().toISOString(),
+      source: "Resource Partner Form"
+    };
+  }
+  function fail(msg) {
+    sending = false; $("next").disabled = false; $("next").textContent = "Send form";
+    $("alert").textContent = msg; $("alert").hidden = false; window.scrollTo(0, 0);
+  }
+  function send() {
+    if (sending) return;
+    if ($("website_hp").value || Date.now() - startedAt < 4000) return fail("Something went wrong. Please try again in a moment.");
+    sending = true; $("next").disabled = true; $("next").textContent = "Sending…"; $("alert").hidden = true;
+    var data = payload();
+    fetch(CONFIG.webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw new Error("status " + r.status); finish(data); })
+      .catch(function () { fail("Your form could not be sent. Check your connection and try again, or call 1-877-720-4246."); });
+  }
+  function finish(data) {
+    sending = false;
+    $("entry").hidden = true; $("bar").hidden = true;
+    $("done-no").textContent = data.partner_id;
+    $("done").hidden = false; window.scrollTo(0, 0); $("done").focus({ preventScroll: true });
+  }
+  $("next").addEventListener("click", function () { if (validate()) send(); });
+
+  if (/[#&?]bulk\b/.test(window.location.hash + window.location.search)) {
+    form.querySelector('input[name="request_type"][value^="Bulk"]').checked = true;
+  }
+  applyType();
+})();
+</script>
+</body>
+</html>
