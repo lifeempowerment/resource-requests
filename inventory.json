@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-24T02:41:42Z",
+  "synced_at": "2026-12-24T02:50:41Z",
   "items": [
     {
       "code": "BED-001",
@@ -73,5 +73,7 @@
   "counts_waiting": 0,
   "partners_waiting": 0,
   "partners_approved": 0,
+  "waiting_too_long": 0,
+  "requests_waiting_too_long": 0,
   "problems": []
 }
