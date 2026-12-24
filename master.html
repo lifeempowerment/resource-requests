@@ -106,6 +106,59 @@
   .board div { display: flex; justify-content: space-between; font-size: 14px; padding: 2px 0; }
   .board div span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
   @media print { header.top nav, .note button, .toolbar, button.sm { display: none !important; } body { background: #fff; } .card { break-inside: avoid; } }
+
+  /* layout the user can rearrange */
+  .sections { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 960px) { .sections { grid-template-columns: 1fr 1fr; } .sec.wide { grid-column: 1 / -1; } }
+  .sec { min-width: 0; }
+  .kpis { margin-bottom: 0; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+  button.kpi { font: inherit; color: inherit; text-align: left; cursor: pointer; display: block; width: 100%; }
+  button.kpi span { display: block; }
+  button.kpi:hover { border-color: var(--brand); box-shadow: 0 1px 4px rgba(15,92,78,.18); }
+  .note .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .note button { margin-left: 0; }
+  button.sm.solid { background: var(--brand); color: #fff; }
+  button.sm.solid:hover { background: var(--brand-dark); }
+  a.sm { display: inline-block; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--brand); background: #fff; color: var(--brand-dark); text-decoration: none; }
+  a.sm:hover { background: var(--brand-tint); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .chip { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid #b9c3c9; background: #fff; color: var(--ink); cursor: pointer; }
+  .chip:hover { border-color: var(--brand); }
+  .chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  button.link { font: inherit; background: none; border: 0; padding: 0; color: var(--brand-dark); text-decoration: underline; cursor: pointer; text-align: left; flex: none; }
+  button.link.name { font-weight: 700; color: var(--ink); text-decoration-color: #b9c3c9; }
+  button.link.name:hover { color: var(--brand-dark); }
+  ul.todo li .grow, .grow { flex: 1; min-width: 0; }
+  ul.todo li a { flex: none; font-size: 14px; }
+  a.board { display: block; color: inherit; text-decoration: none; }
+  a.board:hover { border-color: var(--brand); }
+  button.hbar { font: inherit; color: inherit; background: none; border: 0; padding: 2px 0; width: 100%; text-align: left; cursor: pointer; border-radius: 4px; }
+  button.hbar:hover { background: var(--brand-tint); }
+  body.compact th, body.compact td { padding: 4px 8px; }
+  body.compact td .code { display: none; }
+  body.compact ul.todo li { padding: 4px 0; }
+  dialog { border: 0; border-radius: var(--radius); padding: 0; width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 24px); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(20,30,36,.5); }
+  .dlg { padding: 18px; }
+  .dlg-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 4px; }
+  .dlg-head h2 { flex: 1; margin: 0; font-size: 20px; }
+  .dlg .sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .srow { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  label.row { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+  label.row input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
+  button.sm.ico { padding: 5px 11px; }
+  button.sm:disabled { opacity: .4; cursor: default; }
+  .checks { display: grid; gap: 8px 16px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .checks.one { grid-template-columns: 1fr; }
+  .checks.one label:not(.row) { display: grid; gap: 4px; font-size: 15px; }
+  .checks select, .checks input[type="number"] { font: inherit; padding: 7px 10px; border: 1px solid #b9c3c9; border-radius: 8px; max-width: 140px; }
+  dl.facts { display: grid; gap: 8px 16px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin: 14px 0; }
+  dl.facts dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  dl.facts dd { margin: 0; font-weight: 600; }
+  .stockbar { display: flex; height: 14px; background: #eef1f2; border-radius: 4px; overflow: hidden; gap: 2px; margin-bottom: 6px; }
+  .stockbar span { background: var(--brand); } .stockbar i { background: #c9a23a; }
+  .acts-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
+  @media print { dialog, .chips, #clear-filters, .note .acts { display: none !important; } .sections { display: block; } .sec { margin-bottom: 12px; } }
 </style>
 </head>
 <body>
@@ -128,31 +181,44 @@
 
 <main>
   <div id="alert" class="alert" role="alert" hidden></div>
-  <div class="note" id="sync">Loading…</div>
+  <div class="note" id="sync">
+    <span id="sync-text">Loading…</span>
+    <span class="acts">
+      <button type="button" class="sm" id="reload">Refresh</button>
+      <button type="button" class="sm" id="print">Print</button>
+      <button type="button" class="sm solid" id="open-custom">Customize</button>
+    </span>
+  </div>
 
-  <div class="kpis" id="kpis"></div>
+  <div class="sections" id="sections">
+    <section class="sec" id="sec-kpis" aria-label="Totals">
+      <div class="kpis" id="kpis"></div>
+    </section>
 
-  <div class="grid wide">
-    <section class="card">
+    <section class="sec card" id="sec-todo">
       <h2>Needs attention</h2>
       <p class="sub">What the team should act on now.</p>
       <ul class="todo" id="todo"></ul>
     </section>
-    <section class="card">
+
+    <section class="sec card" id="sec-boards">
       <h2>Boards right now</h2>
-      <p class="sub">How many cards sit in each stage.</p>
+      <p class="sub">How many cards sit in each stage. Select a board to open it in the CRM.</p>
       <div class="boards" id="boards"></div>
     </section>
-  </div>
 
-  <div class="grid wide">
-    <section class="card">
+    <section class="sec card" id="sec-flow">
       <div class="head">
         <div>
           <h2>Stock in and out, by month</h2>
           <p class="sub">Units added from confirmed deliveries and units given out on fulfilled requests.</p>
         </div>
-        <button type="button" class="sm" id="flow-toggle" aria-pressed="false">Show as table</button>
+      </div>
+      <div class="chips" role="group" aria-label="Chart options">
+        <button type="button" class="chip" data-months="3">3 months</button>
+        <button type="button" class="chip" data-months="6">6 months</button>
+        <button type="button" class="chip" data-months="12">12 months</button>
+        <button type="button" class="chip" id="flow-toggle" aria-pressed="false">Show as table</button>
       </div>
       <div id="flow-chart">
         <div class="legend"><span><i style="background:var(--in)"></i>Came in</span><span><i style="background:var(--out)"></i>Went out</span></div>
@@ -160,44 +226,87 @@
       </div>
       <div class="scroll" id="flow-table" hidden></div>
     </section>
-    <section class="card">
+
+    <section class="sec card" id="sec-where">
       <h2>Where it went, last 90 days</h2>
-      <p class="sub">Units given out on fulfilled requests.</p>
+      <p class="sub">Units given out on fulfilled requests. Select a category or item to see it in the inventory.</p>
       <div id="where"></div>
     </section>
-  </div>
 
-  <section class="card" style="margin-bottom:14px">
-    <div class="head">
-      <div>
-        <h2>All inventory</h2>
-        <p class="sub" id="inv-sub">Every item, what is on the shelf, what is promised, and how fast it is moving.</p>
+    <section class="sec card" id="sec-inv">
+      <div class="head">
+        <div>
+          <h2>All inventory</h2>
+          <p class="sub" id="inv-sub">Every item, what is on the shelf, what is promised, and how fast it is moving.</p>
+        </div>
+        <button type="button" class="sm" id="csv">Download spreadsheet</button>
       </div>
-      <button type="button" class="sm" id="csv">Download spreadsheet</button>
-    </div>
-    <div class="toolbar">
-      <input type="search" id="q" placeholder="Search items" aria-label="Search items">
-      <select id="catsel" aria-label="Category"><option value="">All categories</option></select>
-      <select id="statsel" aria-label="Stock status">
-        <option value="">Any status</option>
-        <option value="attention">Low or out</option>
-        <option value="ok">In stock</option>
-        <option value="low">Low</option>
-        <option value="out">Out</option>
-        <option value="off">Hidden or discontinued</option>
-      </select>
-    </div>
-    <div class="scroll"><table id="table"></table></div>
-    <div class="empty" id="none" hidden>No items match.</div>
-  </section>
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Search items" aria-label="Search items">
+        <select id="catsel" aria-label="Category"><option value="">All categories</option></select>
+        <select id="statsel" aria-label="Stock status">
+          <option value="">Any status</option>
+          <option value="attention">Low or out</option>
+          <option value="ok">In stock</option>
+          <option value="low">Low</option>
+          <option value="out">Out</option>
+          <option value="off">Hidden or discontinued</option>
+        </select>
+        <button type="button" class="sm" id="clear-filters" hidden>Clear filters</button>
+      </div>
+      <div class="scroll"><table id="table"></table></div>
+      <div class="empty" id="none" hidden>No items match. Clear the filters to see everything.</div>
+    </section>
 
-  <section class="card">
-    <h2>Recent activity</h2>
-    <p class="sub">The latest stock movements. Open the card in the CRM for the person or partner.</p>
-    <div class="scroll"><table id="recent"></table></div>
-    <div class="empty" id="recent-none" hidden>No stock has moved yet. Fulfilled requests, confirmed deliveries and confirmed counts will appear here.</div>
-  </section>
+    <section class="sec card" id="sec-recent">
+      <h2>Recent activity</h2>
+      <p class="sub">The latest stock movements. Open the card in the CRM for the person or partner.</p>
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="Kind of activity" style="margin:0">
+          <button type="button" class="chip" data-kind="">All</button>
+          <button type="button" class="chip" data-kind="in">Came in</button>
+          <button type="button" class="chip" data-kind="out">Went out</button>
+          <button type="button" class="chip" data-kind="count">Stock counts</button>
+        </div>
+        <input type="search" id="rq" placeholder="Search activity" aria-label="Search activity">
+      </div>
+      <div class="scroll"><table id="recent"></table></div>
+      <div class="empty" id="recent-none" hidden></div>
+    </section>
+  </div>
 </main>
+
+<dialog id="custom" aria-labelledby="custom-h">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 id="custom-h">Customize this dashboard</h2><button class="sm" value="close">Done</button></div>
+    <p class="sub">Your choices are saved in this browser only. Each person can set up their own view.</p>
+    <h3 class="mini">Sections</h3>
+    <p class="sub">Show or hide a section, make it full width, or move it up and down.</p>
+    <div id="c-sections"></div>
+    <h3 class="mini">Total tiles</h3>
+    <div class="checks" id="c-kpis"></div>
+    <h3 class="mini">Inventory columns</h3>
+    <div class="checks" id="c-cols"></div>
+    <h3 class="mini">Other settings</h3>
+    <div class="checks one">
+      <label>Months on the chart
+        <select id="c-months"><option value="3">3</option><option value="6">6</option><option value="12">12</option></select>
+      </label>
+      <label>Warn when an item has fewer than this many days of stock left
+        <input type="number" id="c-warn" min="1" max="365" inputmode="numeric">
+      </label>
+      <label class="row"><input type="checkbox" id="c-compact"> Compact rows (fit more on the screen)</label>
+    </div>
+    <p style="margin:16px 0 0"><button type="button" class="sm" id="c-reset">Reset to the standard layout</button></p>
+  </form>
+</dialog>
+
+<dialog id="detail" aria-labelledby="detail-h">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 id="detail-h"></h2><button class="sm" value="close">Close</button></div>
+    <div id="detail-body"></div>
+  </form>
+</dialog>
 
 <footer class="foot">
   <p>Vital Signs Ministry · Staff page. Numbers come from Go High Level and refresh on their own about every 10 minutes. This page reloads itself every 5 minutes.</p>
@@ -206,115 +315,161 @@
 <script>
 (function () {
   "use strict";
-  var CONFIG = { inventoryUrl: "inventory.json", crm: "https://app.gohighlevel.com/v2/location/nUaIsosnzTDmS8kvVaof/opportunities/list", reloadMinutes: 5 };
+  var CONFIG = { inventoryUrl: "inventory.json", crm: "https://app.gohighlevel.com/v2/location/nUaIsosnzTDmS8kvVaof/opportunities/list", reloadMinutes: 5, prefsKey: "rr-master-prefs" };
   var $ = function (id) { return document.getElementById(id); };
-  var data = null, items = [], sortKey = "status", sortDir = 1;
+  var data = null, items = [], sortKey = "status", sortDir = 1, rkind = "";
+
+  var SECTIONS = [["kpis", "Totals"], ["todo", "Needs attention"], ["boards", "Boards right now"], ["flow", "Stock in and out"], ["where", "Where it went"], ["inv", "All inventory"], ["recent", "Recent activity"]];
+  var WIDE = { kpis: true, inv: true, recent: true };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
   function fmt(n) { return (Number(n) || 0).toLocaleString("en-US"); }
   function sum(list, f) { return list.reduce(function (s, x) { return s + (Number(f(x)) || 0); }, 0); }
+  function plural(n, one, many) { return fmt(n) + " " + (n === 1 ? one : many); }
   function daysLeft(it) { return it.out_30 > 0 ? Math.floor(it.available / (it.out_30 / 30)) : null; }
   function monthName(k) { var p = k.split("-"); return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(p[1]) - 1] + " " + p[0].slice(2); }
   var STATUS = { ok: "In stock", low: "Low", out: "Out", off: "Not listed" };
   function statusOf(it) { return it.listing !== "active" ? "off" : it.status; }
+  function byCode(code) { for (var i = 0; i < items.length; i++) if (items[i].code === code) return items[i]; return null; }
 
+  /* ---------- saved choices ---------- */
+  function loadPrefs() {
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem(CONFIG.prefsKey) || "{}") || {}; } catch (e) { p = {}; }
+    var out = { order: [], hidden: p.hidden || {}, wide: p.wide || JSON.parse(JSON.stringify(WIDE)), kpis: p.kpis || {}, cols: p.cols || {},
+      months: [3, 6, 12].indexOf(p.months) >= 0 ? p.months : 12, warnDays: p.warnDays > 0 ? Math.min(365, Math.round(p.warnDays)) : 14, compact: !!p.compact };
+    var ids = SECTIONS.map(function (s) { return s[0]; });
+    (Array.isArray(p.order) ? p.order : []).concat(ids).forEach(function (id) { if (ids.indexOf(id) >= 0 && out.order.indexOf(id) < 0) out.order.push(id); });
+    return out;
+  }
+  var prefs = loadPrefs();
+  function savePrefs() { try { localStorage.setItem(CONFIG.prefsKey, JSON.stringify(prefs)); } catch (e) { /* private mode: choices last until the page closes */ } }
+  function isOn(map, key, def) { return map[key] === undefined ? def : !!map[key]; }
+
+  function applyLayout() {
+    var box = $("sections");
+    prefs.order.forEach(function (id) {
+      var el = $("sec-" + id);
+      box.appendChild(el);
+      el.hidden = !!prefs.hidden[id];
+      el.classList.toggle("wide", !!prefs.wide[id]);
+    });
+    document.body.classList.toggle("compact", prefs.compact);
+    document.querySelectorAll("[data-months]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-months")) === prefs.months)); });
+  }
+  function show(id) {
+    var el = $("sec-" + id);
+    el.hidden = false;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ---------- loading ---------- */
   function load() {
     fetch(CONFIG.inventoryUrl + "?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
-      .then(function (d) {
-        data = d; items = d.items || [];
-        $("alert").hidden = true;
-        renderAll();
-      })
+      .then(function (d) { data = d; items = d.items || []; $("alert").hidden = true; renderAll(); })
       .catch(function () {
-        $("alert").textContent = "The dashboard could not load the inventory numbers. Check your connection and reload the page.";
-        $("alert").hidden = false; $("sync").textContent = "Not loaded";
+        $("alert").textContent = "The dashboard could not load the inventory numbers. Check your connection and select Refresh.";
+        $("alert").hidden = false;
+        if (!data) $("sync-text").textContent = "Not loaded";
       });
   }
-
   function renderSync() {
-    var when = new Date(data.synced_at), hours = (Date.now() - when.getTime()) / 36e5, el = $("sync");
+    var when = new Date(data.synced_at), hours = (Date.now() - when.getTime()) / 36e5;
     var text = "Numbers last checked " + when.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ".";
-    el.className = "note" + (hours > 3 ? " stale" : "");
+    $("sync").className = "note" + (hours > 3 ? " stale" : "");
     if (hours > 3) text += " That is more than 3 hours ago, so the automatic sync may have stopped. Tell the person who manages the system.";
-    el.innerHTML = "<span>" + esc(text) + '</span><button type="button" class="sm" id="reload">Refresh</button>';
-    $("reload").addEventListener("click", load);
+    $("sync-text").textContent = text;
   }
 
-  function renderKpis() {
+  /* ---------- totals ---------- */
+  var KPIS = [
+    ["items", "Items", true, "inv:"], ["units", "Units on hand", true, "inv:"], ["low", "Low stock", true, "inv:low"], ["out", "Out of stock", true, "inv:out"],
+    ["open", "Open requests", true, "sec:boards"], ["late", "Waiting too long", true, "sec:todo"], ["out30", "Given out, 30 days", true, "sec:where"], ["in30", "Received, 30 days", true, "sec:flow"],
+    ["done7", "Fulfilled, 7 days", false, "sec:recent"], ["partners", "Approved partners", false, "sec:boards"], ["review", "Waiting for review", false, "sec:todo"], ["running", "Running down", false, "inv:"]
+  ];
+  function kpiValue(key) {
     var active = items.filter(function (i) { return i.listing === "active"; });
-    var low = active.filter(function (i) { return i.status === "low"; }).length, out = active.filter(function (i) { return i.status === "out"; }).length;
-    var stages = (data.requests || {}).by_stage || {}, open = sum(Object.keys(stages), function (k) { return stages[k]; });
-    var out30 = sum(items, function (i) { return i.out_30; }), in30 = sum(items, function (i) { return i.in_30; });
-    var late = data.waiting_too_long || 0;
-    var k = [
-      ["Items", fmt(items.length), fmt(active.length) + " on the request form", ""],
-      ["Units on hand", fmt(sum(items, function (i) { return i.on_hand; })), fmt(sum(items, function (i) { return i.reserved; })) + " promised", ""],
-      ["Low stock", fmt(low), "at or under alert level", low ? "warn" : ""],
-      ["Out of stock", fmt(out), "hidden from the form", out ? "bad" : ""],
-      ["Open requests", fmt(open), fmt(stages["New Request"] || 0) + " new", ""],
-      ["Waiting too long", fmt(late), "cards past their limit", late ? "bad" : ""],
-      ["Given out, 30 days", fmt(out30), "units", ""],
-      ["Received, 30 days", fmt(in30), "units", ""]
-    ];
-    $("kpis").innerHTML = k.map(function (x) {
-      return '<div class="kpi ' + x[3] + '"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="s">' + x[2] + "</div></div>";
+    var stages = (data.requests || {}).by_stage || {};
+    switch (key) {
+      case "items": return [items.length, fmt(active.length) + " on the request form", ""];
+      case "units": return [sum(items, function (i) { return i.on_hand; }), fmt(sum(items, function (i) { return i.reserved; })) + " promised", ""];
+      case "low": var l = active.filter(function (i) { return i.status === "low"; }).length; return [l, "at or under alert level", l ? "warn" : ""];
+      case "out": var o = active.filter(function (i) { return i.status === "out"; }).length; return [o, "hidden from the form", o ? "bad" : ""];
+      case "open": return [sum(Object.keys(stages), function (k) { return stages[k]; }), fmt(stages["New Request"] || 0) + " new", ""];
+      case "late": var t = data.waiting_too_long || 0; return [t, "cards past their limit", t ? "bad" : ""];
+      case "out30": return [sum(items, function (i) { return i.out_30; }), "units", ""];
+      case "in30": return [sum(items, function (i) { return i.in_30; }), "units", ""];
+      case "done7": return [(data.requests || {}).fulfilled_7d || 0, "requests", ""];
+      case "partners": return [data.partners_approved || 0, fmt(data.partners_waiting || 0) + " forms waiting", ""];
+      case "review": var w = (data.deliveries_waiting || 0) + (data.counts_waiting || 0) + (data.partners_waiting || 0); return [w, "deliveries, counts, partner forms", w ? "warn" : ""];
+      case "running": var r = active.filter(function (i) { var d = daysLeft(i); return d != null && d <= prefs.warnDays; }).length; return [r, "under " + prefs.warnDays + " days of stock", r ? "warn" : ""];
+    }
+    return [0, "", ""];
+  }
+  function renderKpis() {
+    var h = KPIS.filter(function (k) { return isOn(prefs.kpis, k[0], k[2]); }).map(function (k) {
+      var v = kpiValue(k[0]);
+      return '<button type="button" class="kpi ' + v[2] + '" data-go="' + k[3] + '"><span class="k">' + k[1] + '</span><span class="v">' + fmt(v[0]) + '</span><span class="s">' + esc(v[1]) + "</span></button>";
     }).join("");
+    $("kpis").innerHTML = h || '<div class="empty">All tiles are hidden. Select Customize to turn some on.</div>';
   }
 
+  /* ---------- needs attention ---------- */
   function renderTodo() {
     var rows = [], f = data.flow || {}, stages = (data.requests || {}).by_stage || {};
-    (f.waiting || []).forEach(function (w) { rows.push(["late", "Late", esc(w)]); });
-    if (stages["New Request"]) rows.push(["low", "Review", fmt(stages["New Request"]) + " new request" + (stages["New Request"] === 1 ? "" : "s") + " to review on the Resource Requests board"]);
-    if (stages["Approved"]) rows.push(["low", "Pack", fmt(stages["Approved"]) + " approved request" + (stages["Approved"] === 1 ? "" : "s") + " to pack"]);
-    if (stages["Ready for Pickup / Delivery"]) rows.push(["low", "Hand off", fmt(stages["Ready for Pickup / Delivery"]) + " ready for pickup or delivery. Mark Fulfilled after the hand-off"]);
-    if (data.deliveries_waiting) rows.push(["low", "Confirm", fmt(data.deliveries_waiting) + " logged deliver" + (data.deliveries_waiting === 1 ? "y" : "ies") + " to confirm so the stock is added"]);
-    if (data.counts_waiting) rows.push(["low", "Confirm", fmt(data.counts_waiting) + " stock count" + (data.counts_waiting === 1 ? "" : "s") + " to confirm"]);
-    if (data.partners_waiting) rows.push(["low", "Review", fmt(data.partners_waiting) + " partner form" + (data.partners_waiting === 1 ? "" : "s") + " to review"]);
-    items.filter(function (i) { return i.listing === "active" && i.status === "out"; }).forEach(function (i) {
-      rows.push(["out", "Out", esc(i.name) + " is out of stock"]);
-    });
+    var crm = '<a href="' + CONFIG.crm + '" target="_blank" rel="noopener">Open boards</a>';
+    function item(i) { return '<button type="button" class="link" data-item="' + esc(i.code) + '">View item</button>'; }
+    (f.waiting || []).forEach(function (w) { rows.push(["late", "Late", esc(w), crm]); });
+    if (stages["New Request"]) rows.push(["low", "Review", plural(stages["New Request"], "new request", "new requests") + " to review", crm]);
+    if (stages["Approved"]) rows.push(["low", "Pack", plural(stages["Approved"], "approved request", "approved requests") + " to pack", crm]);
+    if (stages["Ready for Pickup / Delivery"]) rows.push(["low", "Hand off", fmt(stages["Ready for Pickup / Delivery"]) + " ready for pickup or delivery. Mark Fulfilled after the hand-off", crm]);
+    if (data.deliveries_waiting) rows.push(["low", "Confirm", plural(data.deliveries_waiting, "logged delivery", "logged deliveries") + " to confirm so the stock is added", crm]);
+    if (data.counts_waiting) rows.push(["low", "Confirm", plural(data.counts_waiting, "stock count", "stock counts") + " to confirm", crm]);
+    if (data.partners_waiting) rows.push(["low", "Review", plural(data.partners_waiting, "partner form", "partner forms") + " to review", crm]);
+    items.filter(function (i) { return i.listing === "active" && i.status === "out"; }).forEach(function (i) { rows.push(["out", "Out", esc(i.name) + " is out of stock", item(i)]); });
     items.filter(function (i) { return i.listing === "active" && i.status === "low"; }).forEach(function (i) {
       var d = daysLeft(i);
-      rows.push(["low", "Low", esc(i.name) + ": " + fmt(i.available) + " left (alert level " + fmt(i.low_level) + ")" + (d != null ? ", about " + d + " days at the current pace" : "")]);
+      rows.push(["low", "Low", esc(i.name) + ": " + fmt(i.available) + " left (alert level " + fmt(i.low_level) + ")" + (d != null ? ", about " + d + " days at the current pace" : ""), item(i)]);
     });
-    items.filter(function (i) { var d = daysLeft(i); return i.listing === "active" && i.status === "ok" && d != null && d <= 14; }).forEach(function (i) {
-      rows.push(["low", "Running down", esc(i.name) + ": about " + daysLeft(i) + " days of stock left at the current pace"]);
+    items.filter(function (i) { var d = daysLeft(i); return i.listing === "active" && i.status === "ok" && d != null && d <= prefs.warnDays; }).forEach(function (i) {
+      rows.push(["low", "Running down", esc(i.name) + ": about " + daysLeft(i) + " days of stock left at the current pace", item(i)]);
     });
-    (data.problems || []).forEach(function (p) { rows.push(["out", "Check", esc(p)]); });
+    (data.problems || []).forEach(function (p) { rows.push(["out", "Check", esc(p), ""]); });
     $("todo").innerHTML = rows.length ? rows.map(function (r) {
-      return '<li><span class="tag ' + r[0] + '">' + r[1] + "</span><span>" + r[2] + "</span></li>";
+      return '<li><span class="tag ' + r[0] + '">' + r[1] + '</span><span class="grow">' + r[2] + "</span>" + r[3] + "</li>";
     }).join("") : '<li><span class="tag ok">All clear</span><span>Nothing is waiting on the team and nothing is low.</span></li>';
   }
 
   function renderBoards() {
     var b = (data.flow || {}).boards || {}, h = "";
     Object.keys(b).forEach(function (name) {
-      h += '<div class="board"><b>' + esc(name) + "</b>" + Object.keys(b[name]).map(function (s) {
+      h += '<a class="board" href="' + CONFIG.crm + '" target="_blank" rel="noopener"><b>' + esc(name) + "</b>" + Object.keys(b[name]).map(function (s) {
         return "<div><span>" + esc(s) + "</span><span>" + fmt(b[name][s]) + "</span></div>";
-      }).join("") + "</div>";
+      }).join("") + "</a>";
     });
     $("boards").innerHTML = h || '<div class="empty">Board counts appear after the next sync.</div>';
   }
 
+  /* ---------- chart ---------- */
   function renderFlow() {
-    var months = (data.flow || {}).months || [], box = $("chart");
+    var months = ((data.flow || {}).months || []).slice(-prefs.months), box = $("chart");
     var max = Math.max.apply(null, months.map(function (m) { return Math.max(m.units_in, m.units_out); }).concat([0]));
     $("flow-table").innerHTML = "<table><thead><tr><th>Month</th><th class='n'>Came in</th><th class='n'>Went out</th><th class='n'>Deliveries</th><th class='n'>New requests</th><th class='n'>Fulfilled</th></tr></thead><tbody>" +
       months.slice().reverse().map(function (m) {
         return "<tr><td>" + monthName(m.month) + "</td><td class='n'>" + fmt(m.units_in) + "</td><td class='n'>" + fmt(m.units_out) + "</td><td class='n'>" + fmt(m.deliveries) + "</td><td class='n'>" + fmt(m.requests_new) + "</td><td class='n'>" + fmt(m.requests_fulfilled) + "</td></tr>";
       }).join("") + "</tbody></table>";
     if (!months.length || !max) {
-      box.innerHTML = '<div class="empty">No stock has moved yet. This chart fills in as deliveries are confirmed and requests are fulfilled.</div>';
+      box.innerHTML = '<div class="empty">No stock has moved in this period. This chart fills in as deliveries are confirmed and requests are fulfilled.</div>';
       return;
     }
     var W = 720, H = 240, L = 40, R = 8, T = 10, B = 26, pw = W - L - R, ph = H - T - B;
     var step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
     if (top / step > 5) { step *= 2; top = Math.ceil(max / step) * step; }
     if (top / step < 3 && step >= 2) { step /= 2; }
-    var band = pw / months.length, bw = Math.max(4, Math.min(18, band / 2 - 3)), s = "";
+    var band = pw / months.length, bw = Math.max(4, Math.min(26, band / 2 - 3)), s = "";
     for (var v = 0; v <= top; v += step) {
       var y = T + ph - (v / top) * ph;
       s += '<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + fmt(v) + "</text>";
@@ -330,7 +485,7 @@
       s += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle">' + monthName(m.month).split(" ")[0] + "</text>";
       s += '<rect class="hit" data-i="' + i + '" x="' + (L + band * i) + '" y="' + T + '" width="' + band + '" height="' + ph + '"><title>' + monthName(m.month) + ": " + fmt(m.units_in) + " in, " + fmt(m.units_out) + " out</title></rect>";
     });
-    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Units that came in and went out each month for the last 12 months">' + s + "</svg>";
+    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Units that came in and went out each month">' + s + "</svg>";
     var tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
     box.querySelectorAll(".hit").forEach(function (r) {
       r.addEventListener("mousemove", function (e) {
@@ -342,29 +497,46 @@
     });
   }
 
-  function hbars(title, list) {
+  function hbars(title, list, attr) {
     if (!list || !list.length) return "";
     var max = Math.max.apply(null, list.map(function (x) { return x.units; }));
     return '<h3 class="mini">' + title + '</h3><div class="hbars">' + list.map(function (x) {
-      return '<div class="hbar" title="' + esc(x.name) + ": " + fmt(x.units) + ' units"><span class="lab">' + esc(x.name) + '</span><span class="track"><span class="fill" style="display:block;width:' + Math.max(1, Math.round(x.units / max * 100)) + '%"></span></span><span class="n">' + fmt(x.units) + "</span></div>";
+      var inner = '<span class="lab">' + esc(x.name) + '</span><span class="track"><span class="fill" style="display:block;width:' + Math.max(1, Math.round(x.units / max * 100)) + '%"></span></span><span class="n">' + fmt(x.units) + "</span>";
+      var val = attr === "data-item" ? x.code : x.name;
+      return attr ? '<button type="button" class="hbar" ' + attr + '="' + esc(val) + '" title="' + esc(x.name) + ": " + fmt(x.units) + ' units">' + inner + "</button>"
+                  : '<div class="hbar" title="' + esc(x.name) + ": " + fmt(x.units) + ' units">' + inner + "</div>";
     }).join("") + "</div>";
   }
   function renderWhere() {
     var f = data.flow || {};
-    var h = hbars("By category", f.out_by_category_90d) + hbars("Who it was for", f.out_by_purpose_90d) + hbars("Pickup or delivery", f.out_by_method_90d) + hbars("Most given items", f.top_items_90d);
+    var h = hbars("By category", f.out_by_category_90d, "data-cat") + hbars("Who it was for", f.out_by_purpose_90d) + hbars("Pickup or delivery", f.out_by_method_90d) + hbars("Most given items", f.top_items_90d, "data-item");
     $("where").innerHTML = h || '<div class="empty">Nothing has been given out in the last 90 days. This fills in as requests are marked Fulfilled.</div>';
   }
 
+  /* ---------- inventory table ---------- */
   var COLS = [
-    ["name", "Item", false], ["category", "Category", false], ["on_hand", "On hand", true], ["reserved", "Promised", true],
-    ["available", "Available", true], ["in_30", "In, 30 days", true], ["out_30", "Out, 30 days", true], ["days", "Days left", true],
-    ["status", "Status", false], ["total_distributed", "Given out, all time", true], ["location", "Location", false], ["last_received", "Last received", false]
+    ["name", "Item", false, true], ["category", "Category", false, true], ["on_hand", "On hand", true, true], ["reserved", "Promised", true, true],
+    ["available", "Available", true, true], ["in_30", "In, 30 days", true, true], ["out_30", "Out, 30 days", true, true], ["days", "Days left", true, true],
+    ["status", "Status", false, true], ["total_distributed", "Given out, all time", true, true], ["location", "Location", false, true], ["last_received", "Last received", false, true],
+    ["out_90", "Out, 90 days", true, false], ["low_level", "Alert level", true, false], ["max_per_request", "Limit per request", true, false],
+    ["total_received", "Received, all time", true, false], ["last_counted", "Last counted", false, false], ["partner", "Source or partner", false, false]
   ];
+  function shownCols() { return COLS.filter(function (c) { return c[0] === "name" || isOn(prefs.cols, c[0], c[3]); }); }
   var RANK = { out: 0, low: 1, ok: 2, off: 3 };
   function value(it, key) {
     if (key === "days") { var d = daysLeft(it); return d == null ? Infinity : d; }
     if (key === "status") return RANK[statusOf(it)];
-    return it[key];
+    var v = it[key];
+    return v == null ? "" : v;
+  }
+  function cell(it, c) {
+    var key = c[0], s = statusOf(it), d;
+    if (key === "name") return '<td><button type="button" class="link name" data-item="' + esc(it.code) + '">' + esc(it.name) + '</button><div class="code">' + esc(it.code) + (it.unit ? " · per " + esc(String(it.unit).toLowerCase()) : "") + "</div></td>";
+    if (key === "status") return '<td><span class="tag ' + s + '">' + STATUS[s] + "</span></td>";
+    if (key === "days") { d = daysLeft(it); return '<td class="n">' + (d == null ? "–" : fmt(d)) + "</td>"; }
+    if (key === "available") return '<td class="n"><b>' + fmt(it.available) + "</b></td>";
+    if (c[2]) return '<td class="n">' + fmt(it[key]) + "</td>";
+    return "<td>" + esc(it[key] || "–") + "</td>";
   }
   function filtered() {
     var q = $("q").value.trim().toLowerCase(), cat = $("catsel").value, st = $("statsel").value;
@@ -372,25 +544,24 @@
       var s = statusOf(it);
       if (cat && it.category !== cat) return false;
       if (st === "attention" ? !(s === "low" || s === "out") : (st && s !== st)) return false;
-      return !q || (it.name + " " + it.code + " " + it.category + " " + (it.location || "")).toLowerCase().indexOf(q) >= 0;
+      return !q || (it.name + " " + it.code + " " + it.category + " " + (it.location || "") + " " + (it.partner || "")).toLowerCase().indexOf(q) >= 0;
     }).sort(function (a, b) {
       var x = value(a, sortKey), y = value(b, sortKey);
       if (x === y) return a.name.localeCompare(b.name);
-      return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir;
+      return (typeof x === "string" || typeof y === "string" ? String(x).localeCompare(String(y)) : x - y) * sortDir;
     });
   }
   function renderTable() {
-    var rows = filtered();
+    var rows = filtered(), cols = shownCols();
     $("none").hidden = rows.length > 0;
-    $("table").innerHTML = "<thead><tr>" + COLS.map(function (c) {
+    $("clear-filters").hidden = !($("q").value || $("catsel").value || $("statsel").value);
+    $("table").innerHTML = "<thead><tr>" + cols.map(function (c) {
       return '<th class="' + (c[2] ? "n" : "") + '" aria-sort="' + (sortKey === c[0] ? (sortDir > 0 ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + c[0] + '">' + c[1] + (sortKey === c[0] ? (sortDir > 0 ? " ▲" : " ▼") : "") + "</button></th>";
     }).join("") + "</tr></thead><tbody>" + rows.map(function (it) {
-      var s = statusOf(it), d = daysLeft(it);
-      return '<tr class="' + (s === "low" || s === "out" ? s : "") + '"><td><b>' + esc(it.name) + '</b><div class="code">' + esc(it.code) + (it.unit ? " · per " + esc(String(it.unit).toLowerCase()) : "") + "</div></td><td>" + esc(it.category) +
-        '</td><td class="n">' + fmt(it.on_hand) + '</td><td class="n">' + fmt(it.reserved) + '</td><td class="n"><b>' + fmt(it.available) + '</b></td><td class="n">' + fmt(it.in_30) + '</td><td class="n">' + fmt(it.out_30) +
-        '</td><td class="n">' + (d == null ? "–" : fmt(d)) + '</td><td><span class="tag ' + s + '">' + STATUS[s] + '</span></td><td class="n">' + fmt(it.total_distributed) + "</td><td>" + esc(it.location || "–") + "</td><td>" + esc(it.last_received || "–") + "</td></tr>";
+      var s = statusOf(it);
+      return '<tr class="' + (s === "low" || s === "out" ? s : "") + '">' + cols.map(function (c) { return cell(it, c); }).join("") + "</tr>";
     }).join("") + "</tbody>";
-    $("inv-sub").textContent = rows.length + " of " + items.length + " items shown. \"Days left\" is what is available divided by the last 30 days' pace.";
+    $("inv-sub").textContent = rows.length + " of " + items.length + " items shown. Select an item's name for its details. Select a column heading to sort.";
   }
   $("table").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-sort]"); if (!b) return;
@@ -399,16 +570,107 @@
     renderTable();
   });
   ["q", "catsel", "statsel"].forEach(function (id) { $(id).addEventListener("input", renderTable); });
+  $("clear-filters").addEventListener("click", function () { $("q").value = ""; $("catsel").value = ""; $("statsel").value = ""; renderTable(); });
 
-  function renderRecent() {
-    var list = (data.flow || {}).recent || [];
-    $("recent-none").hidden = list.length > 0;
-    var KIND = { "in": ["in", "Came in"], out: ["gone", "Went out"], count: ["off", "Stock count"] };
-    $("recent").innerHTML = list.length ? "<thead><tr><th>Date</th><th>What</th><th>Card</th><th class='n'>Units</th><th>Items</th></tr></thead><tbody>" + list.map(function (r) {
+  /* ---------- recent activity ---------- */
+  var KIND = { "in": ["in", "Came in"], out: ["gone", "Went out"], count: ["off", "Stock count"] };
+  function recentRows(list) {
+    return "<thead><tr><th>Date</th><th>What</th><th>Card</th><th class='n'>Units</th><th>Items</th></tr></thead><tbody>" + list.map(function (r) {
       var k = KIND[r.kind] || ["off", r.kind];
       return "<tr><td style='white-space:nowrap'>" + esc(r.date) + '</td><td><span class="tag ' + k[0] + '">' + k[1] + "</span></td><td style='white-space:nowrap'>" + esc(r.ref) + '</td><td class="n">' + (r.kind === "count" ? "–" : fmt(r.units)) + "</td><td>" + esc(r.items) + "</td></tr>";
-    }).join("") + "</tbody>" : "";
+    }).join("") + "</tbody>";
   }
+  function renderRecent() {
+    var all = (data.flow || {}).recent || [], q = $("rq").value.trim().toLowerCase();
+    var list = all.filter(function (r) { return (!rkind || r.kind === rkind) && (!q || (r.items + " " + r.ref + " " + r.date).toLowerCase().indexOf(q) >= 0); });
+    document.querySelectorAll("[data-kind]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-kind") === rkind)); });
+    $("recent-none").hidden = list.length > 0;
+    $("recent-none").textContent = all.length ? "No activity matches. Choose All or clear the search." : "No stock has moved yet. Fulfilled requests, confirmed deliveries and confirmed counts will appear here.";
+    $("recent").innerHTML = list.length ? recentRows(list) : "";
+  }
+  $("rq").addEventListener("input", renderRecent);
+
+  /* ---------- item details ---------- */
+  function openItem(code) {
+    var it = byCode(code); if (!it) return;
+    var s = statusOf(it), d = daysLeft(it), total = Math.max(1, it.on_hand), promised = Math.min(100, Math.round(it.reserved / total * 100));
+    var moves = ((data.flow || {}).recent || []).filter(function (r) { return String(r.items).indexOf(it.name) >= 0; }).slice(0, 8);
+    function fact(k, v) { return "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>"; }
+    $("detail-h").textContent = it.name;
+    $("detail-body").innerHTML =
+      '<p class="sub">' + esc(it.code) + " · " + esc(it.category) + (it.unit ? " · per " + esc(String(it.unit).toLowerCase()) : "") + ' · <span class="tag ' + s + '">' + STATUS[s] + "</span></p>" +
+      '<div class="stock"><div class="stockbar" role="img" aria-label="' + fmt(it.available) + " available and " + fmt(it.reserved) + ' promised"><span style="width:' + (it.on_hand ? 100 - promised : 0) + '%"></span><i style="width:' + (it.on_hand ? promised : 0) + '%"></i></div>' +
+      '<div class="legend"><span><i style="background:var(--brand)"></i>Available ' + fmt(it.available) + '</span><span><i style="background:#c9a23a"></i>Promised ' + fmt(it.reserved) + "</span></div></div>" +
+      '<dl class="facts">' + fact("On hand", fmt(it.on_hand)) + fact("Alert level", fmt(it.low_level)) + fact("Limit per request", it.max_per_request ? fmt(it.max_per_request) : "None") +
+      fact("Given out, 30 days", fmt(it.out_30)) + fact("Given out, 90 days", fmt(it.out_90)) + fact("Received, 30 days", fmt(it.in_30)) +
+      fact("Days of stock left", d == null ? "No recent giving" : "About " + fmt(d)) + fact("Given out, all time", fmt(it.total_distributed)) + fact("Received, all time", fmt(it.total_received)) +
+      fact("Location", esc(it.location || "–")) + fact("Source or partner", esc(it.partner || "–")) + fact("Last received", esc(it.last_received || "–")) + fact("Last counted", esc(it.last_counted || "–")) + "</dl>" +
+      '<h3 class="mini">Recent movements of this item</h3>' + (moves.length ? '<div class="scroll"><table>' + recentRows(moves) + "</table></div>" : '<div class="empty">No recent movements of this item.</div>') +
+      '<p class="acts-row"><a class="sm" href="admin.html#count">Count this item</a><a class="sm" href="receive.html">Log a delivery</a><a class="sm" href="https://app.gohighlevel.com/v2/location/nUaIsosnzTDmS8kvVaof/objects" target="_blank" rel="noopener">Edit in the CRM</a></p>';
+    $("detail").showModal();
+  }
+
+  /* ---------- customize panel ---------- */
+  function checks(list, map, kind) {
+    return list.map(function (c) {
+      var locked = kind === "col" && c[0] === "name";
+      return '<label class="row"><input type="checkbox" data-' + kind + '="' + c[0] + '"' + (locked || isOn(map, c[0], kind === "col" ? c[3] : c[2]) ? " checked" : "") + (locked ? " disabled" : "") + "> " + c[1] + "</label>";
+    }).join("");
+  }
+  function renderCustom(focus) {
+    var names = {}; SECTIONS.forEach(function (s) { names[s[0]] = s[1]; });
+    $("c-sections").innerHTML = prefs.order.map(function (id, i) {
+      return '<div class="srow"><label class="row grow"><input type="checkbox" data-show="' + id + '"' + (prefs.hidden[id] ? "" : " checked") + "> " + names[id] + "</label>" +
+        '<label class="row"><input type="checkbox" data-wide="' + id + '"' + (prefs.wide[id] ? " checked" : "") + "> Full width</label>" +
+        '<button type="button" class="sm ico" data-move="' + id + '" data-dir="-1" aria-label="Move ' + names[id] + ' up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+        '<button type="button" class="sm ico" data-move="' + id + '" data-dir="1" aria-label="Move ' + names[id] + ' down"' + (i === prefs.order.length - 1 ? " disabled" : "") + ">↓</button></div>";
+    }).join("");
+    $("c-kpis").innerHTML = checks(KPIS, prefs.kpis, "kpi");
+    $("c-cols").innerHTML = checks(COLS, prefs.cols, "col");
+    $("c-months").value = String(prefs.months); $("c-warn").value = prefs.warnDays; $("c-compact").checked = prefs.compact;
+    if (focus) { var b = $("c-sections").querySelector('[data-move="' + focus[0] + '"][data-dir="' + focus[1] + '"]'); if (b && !b.disabled) b.focus(); else { b = $("c-sections").querySelector('[data-move="' + focus[0] + '"]:not([disabled])'); if (b) b.focus(); } }
+  }
+  function changed() { savePrefs(); applyLayout(); if (data) renderAll(); }
+  $("open-custom").addEventListener("click", function () { renderCustom(); $("custom").showModal(); });
+  $("custom").addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.hasAttribute("data-show")) prefs.hidden[t.getAttribute("data-show")] = !t.checked;
+    else if (t.hasAttribute("data-wide")) prefs.wide[t.getAttribute("data-wide")] = t.checked;
+    else if (t.hasAttribute("data-kpi")) prefs.kpis[t.getAttribute("data-kpi")] = t.checked;
+    else if (t.hasAttribute("data-col")) prefs.cols[t.getAttribute("data-col")] = t.checked;
+    else if (t.id === "c-months") prefs.months = Number(t.value);
+    else if (t.id === "c-warn") prefs.warnDays = Math.max(1, Math.min(365, Math.round(Number(t.value)) || 14));
+    else if (t.id === "c-compact") prefs.compact = t.checked;
+    changed();
+  });
+  $("custom").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-move]");
+    if (b) {
+      var id = b.getAttribute("data-move"), dir = Number(b.getAttribute("data-dir")), i = prefs.order.indexOf(id), j = i + dir;
+      if (j < 0 || j >= prefs.order.length) return;
+      prefs.order.splice(i, 1); prefs.order.splice(j, 0, id);
+      changed(); renderCustom([id, String(dir)]);
+    } else if (e.target.id === "c-reset") {
+      try { localStorage.removeItem(CONFIG.prefsKey); } catch (err) { /* nothing saved */ }
+      prefs = loadPrefs(); changed(); renderCustom();
+    }
+  });
+  [$("custom"), $("detail")].forEach(function (d) { d.addEventListener("click", function (e) { if (e.target === d) d.close(); }); });
+
+  /* ---------- clicks that jump or filter ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-item],[data-go],[data-cat],[data-months],[data-kind]"); if (!t || !data) return;
+    if (t.hasAttribute("data-item")) { e.preventDefault(); openItem(t.getAttribute("data-item")); }
+    else if (t.hasAttribute("data-go")) {
+      var p = t.getAttribute("data-go").split(":");
+      if (p[0] === "inv") { $("q").value = ""; $("catsel").value = ""; $("statsel").value = p[1] || ""; renderTable(); show("inv"); } else show(p[1]);
+    } else if (t.hasAttribute("data-cat")) {
+      $("q").value = ""; $("statsel").value = ""; $("catsel").value = t.getAttribute("data-cat");
+      if ($("catsel").value !== t.getAttribute("data-cat")) { $("catsel").value = ""; $("q").value = t.getAttribute("data-cat"); }
+      renderTable(); show("inv");
+    } else if (t.hasAttribute("data-months")) { prefs.months = Number(t.getAttribute("data-months")); savePrefs(); applyLayout(); renderFlow(); }
+    else if (t.hasAttribute("data-kind")) { rkind = t.getAttribute("data-kind"); renderRecent(); }
+  });
 
   function renderAll() {
     renderSync(); renderKpis(); renderTodo(); renderBoards(); renderFlow(); renderWhere();
@@ -424,11 +686,17 @@
     $("flow-table").hidden = !table; $("flow-chart").hidden = table;
     this.setAttribute("aria-pressed", String(table)); this.textContent = table ? "Show as chart" : "Show as table";
   });
+  $("reload").addEventListener("click", load);
+  $("print").addEventListener("click", function () { window.print(); });
   $("csv").addEventListener("click", function () {
-    var head = ["Item", "Code", "Category", "Unit", "On hand", "Promised", "Available", "In 30 days", "Out 30 days", "Days left", "Status", "Alert level", "Received all time", "Given out all time", "Location", "Last received", "Last counted"];
+    var cols = shownCols();
+    var head = ["Item", "Code", "Unit"].concat(cols.slice(1).map(function (c) { return c[1]; }));
     var lines = [head].concat(filtered().map(function (it) {
-      var d = daysLeft(it);
-      return [it.name, it.code, it.category, it.unit, it.on_hand, it.reserved, it.available, it.in_30, it.out_30, d == null ? "" : d, STATUS[statusOf(it)], it.low_level, it.total_received, it.total_distributed, it.location, it.last_received, it.last_counted];
+      return [it.name, it.code, it.unit].concat(cols.slice(1).map(function (c) {
+        if (c[0] === "days") { var d = daysLeft(it); return d == null ? "" : d; }
+        if (c[0] === "status") return STATUS[statusOf(it)];
+        return it[c[0]];
+      }));
     }));
     var csv = lines.map(function (r) { return r.map(function (c) { c = String(c == null ? "" : c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
     var a = document.createElement("a");
@@ -437,6 +705,7 @@
     document.body.appendChild(a); a.click(); a.remove();
   });
 
+  applyLayout();
   load();
   setInterval(load, CONFIG.reloadMinutes * 60000);
 })();
