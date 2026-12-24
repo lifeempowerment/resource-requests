@@ -71,6 +71,7 @@ STATE_PATH = os.path.join(ROOT, "sync-state.json")
 INVENTORY_PATH = os.path.join(ROOT, "inventory.json")
 NOTICE_URL = os.environ.get("NOTICE_WEBHOOK_URL", "").strip()
 FORCE_WEEKLY = os.environ.get("FORCE_WEEKLY") == "1"
+FORCE_REMINDER = os.environ.get("FORCE_REMINDER") == "1"
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 TOKEN = os.environ.get("GHL_TOKEN", "").strip()
 
@@ -205,6 +206,11 @@ def parse_time(text):
 def within_days(text, days):
     when = parse_time(text)
     return bool(when) and (now() - when) <= datetime.timedelta(days=days)
+
+
+def days_since(text):
+    when = parse_time(text)
+    return (now() - when).days if when else 0
 
 
 def load_json(path, default):
@@ -515,6 +521,12 @@ def main():
             "Confirmed deliveries: %d (%d units added)" % (len(confirmed), units(confirmed)),
             "Logged and waiting for review: %d" % len(waiting),
             "",
+            "PARTNERS AND CHURCHES",
+            "New partner forms, last 7 days: %d" % len([c for c in partners if within_days(c.get("createdAt"), 7)]),
+            "Waiting for review: %d" % len([c for c in partners if c.get("status") == "open" and c.get(
+                "pipelineStageId") not in (STAGE_PARTNER_APPROVED, STAGE_PARTNER_DECLINED)]),
+            "Approved partners in total: %d" % len([c for c in partners if c.get("pipelineStageId") == STAGE_PARTNER_APPROVED]),
+            "",
             "INVENTORY RIGHT NOW",
             "Active items: %d, with %d units on hand" % (len(active), sum(on_hand[c] for c in active)),
         ]
@@ -535,6 +547,45 @@ def main():
                 % (len(new), len(filled), len(confirmed), len(current)),
                 "Open the Resource Requests and Partner Deliveries pipelines in the CRM for the details."):
             state["last_weekly"] = week
+
+    # Daily reminder: weekdays after 8 AM Eastern (13:00 UTC), once per day, and only
+    # when something has been sitting too long. Nobody should wait on a forgotten card.
+    def number(c):
+        return str(c.get("name") or "").split(" - ")[0][:40]
+
+    overdue = []
+    for c in cards:
+        stage = STAGE_NAMES.get(c.get("pipelineStageId"))
+        if not stage or c.get("status") != "open":
+            continue
+        days = days_since(c.get("lastStageChangeAt") or c.get("createdAt"))
+        limit = 2 if stage in ("New Request", "Under Review") else 5
+        if days >= limit:
+            overdue.append((days, "Request %s: %d days in %s" % (number(c), days, stage)))
+    for group, done, what in ((partners, (STAGE_PARTNER_APPROVED, STAGE_PARTNER_DECLINED), "Partner form"),
+                              (deliveries, (STAGE_DELIVERY_CONFIRMED, STAGE_DELIVERY_REJECTED), "Delivery"),
+                              (counts, (STAGE_COUNT_CONFIRMED, STAGE_COUNT_REJECTED), "Stock count")):
+        for c in group:
+            if c.get("status") != "open" or c.get("pipelineStageId") in done:
+                continue
+            days = days_since(c.get("lastStageChangeAt") or c.get("createdAt"))
+            if days >= 3:
+                overdue.append((days, "%s %s: waiting %d days for review" % (what, number(c), days)))
+    overdue.sort(key=lambda r: -r[0])
+    day = now().strftime("%Y-%m-%d")
+    remind = now().weekday() < 5 and now().hour >= 13 and state.get("last_reminder") != day
+    if overdue and (remind or FORCE_REMINDER):
+        if send_notice(
+                "waiting_reminder",
+                "Reminder: %d item%s waiting on the team" % (len(overdue), "" if len(overdue) == 1 else "s"),
+                "\n".join(r[1] for r in overdue[:40]),
+                "%d waiting on the team. Oldest: %s" % (len(overdue), overdue[0][1]),
+                "Requests are flagged after 2 days in New Request or Under Review, and after 5 days in "
+                "Approved or Ready. Partner forms, deliveries and stock counts are flagged after 3 days. "
+                "Open the pipelines in the CRM and move each card to its next stage. "
+                "This reminder is sent once a day on weekdays, only while something is waiting."):
+            state["last_reminder"] = day
+    stale_requests = len([r for r in overdue if r[1].startswith("Request ")])
 
     # The full picture for the staff dashboard (admin.html). Written every run
     # so the dashboard can show when the numbers were last checked.
@@ -590,6 +641,8 @@ def main():
         "partners_waiting": len([c for c in partners if c.get("status") == "open" and c.get("pipelineStageId")
                                  not in (STAGE_PARTNER_APPROVED, STAGE_PARTNER_DECLINED)]),
         "partners_approved": len([c for c in partners if c.get("pipelineStageId") == STAGE_PARTNER_APPROVED]),
+        "waiting_too_long": len(overdue),
+        "requests_waiting_too_long": stale_requests,
         "problems": problems[:50],
     })
     print("inventory.json written: %d items." % len(rows))
