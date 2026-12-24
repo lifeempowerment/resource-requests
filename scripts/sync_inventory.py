@@ -53,6 +53,10 @@ COUNT_PIPELINE_ID = "FlBDGuBURhE6YJrzUEj6"
 STAGE_COUNT_CONFIRMED = "fdb0d172-e657-49f9-8330-cfbac975ab82"
 STAGE_COUNT_REJECTED = "146b20c7-3476-4eb8-b18b-6c9c0fca5fa6"
 STAGE_DELIVERY_REJECTED = "f24bbeb0-5444-4f1b-b75c-6b426a30afa7"
+# Resource Partners pipeline (partner and church registrations, bulk requests)
+PARTNER_PIPELINE_ID = "jaNYXDEbYpAv4gEvCv50"
+STAGE_PARTNER_APPROVED = "4cb176ca-ab27-45cc-bc68-7a5e50a0234d"
+STAGE_PARTNER_DECLINED = "f68a23ef-bbaa-4fa1-9c47-cc2ba82b7647"
 STAGE_NAMES = {
     "83676c74-766b-4a13-86a5-6b047df38333": "New Request",
     "d9e62763-a4cc-4a48-a962-7934833d03a9": "Under Review",
@@ -266,6 +270,11 @@ def main():
     except RuntimeError as err:  # never let the count board block requests and deliveries
         print("Note: could not read the Stock Counts pipeline (%s)" % err)
         counts = []
+    try:
+        partners = fetch_cards(PARTNER_PIPELINE_ID)
+    except RuntimeError as err:  # never let the partner board block requests and deliveries
+        print("Note: could not read the Resource Partners pipeline (%s)" % err)
+        partners = []
     labels = option_labels()
     state = load_json(STATE_PATH, {})
     print("Read %d inventory items, %d request cards and %d delivery cards."
@@ -578,6 +587,9 @@ def main():
                                    not in (STAGE_DELIVERY_CONFIRMED, STAGE_DELIVERY_REJECTED)]),
         "counts_waiting": len([c for c in counts if c.get("status") == "open" and c.get("pipelineStageId")
                                not in (STAGE_COUNT_CONFIRMED, STAGE_COUNT_REJECTED)]),
+        "partners_waiting": len([c for c in partners if c.get("status") == "open" and c.get("pipelineStageId")
+                                 not in (STAGE_PARTNER_APPROVED, STAGE_PARTNER_DECLINED)]),
+        "partners_approved": len([c for c in partners if c.get("pipelineStageId") == STAGE_PARTNER_APPROVED]),
         "problems": problems[:50],
     })
     print("inventory.json written: %d items." % len(rows))
