@@ -7,6 +7,7 @@ A public request form plus an inventory sync, built around the Vital Signs Go Hi
 | Page | Address to share | Who it is for |
 |---|---|---|
 | Request form | https://resourcerequest.vitalsignsministry.org | The public |
+| Master dashboard | https://resourcedashboard.vitalsignsministry.org | Staff only |
 | Inventory dashboard | https://inventorydashboard.vitalsignsministry.org | Staff only |
 | Partner sign-up | https://resourcepartner.vitalsignsministry.org | Churches, ministries and nonprofits |
 | Delivery log | https://deliverylog.vitalsignsministry.org | Staff only |
@@ -30,6 +31,7 @@ These are redirects set in GHL (Settings > Domains & URL Redirects > vitalsignsm
 
 - **Spanish:** the request form has an Español button. Answers still reach staff in English, with a "Prefers Spanish" note on the request. Requesters who use the Spanish form get their confirmation and status texts and emails in Spanish.
 - **Partner deliveries:** staff log a delivery on `receive.html` (same address as the form, ending in `/receive.html`). It emails the team and adds a card to the **Partner Deliveries** pipeline. Stock goes up only after someone drags the card to **Confirmed - Add to Stock**.
+- **Master dashboard:** `master.html` is the one page for running the whole program. It shows totals, a "Needs attention" list, how many cards sit in each stage of all four boards, units in and out by month for the last 12 months, where items went in the last 90 days (by category, who it was for, pickup or delivery, most given items), every item with its 30-day pace and days of stock left, and the latest stock movements. It reloads itself every 5 minutes. It shows item names and card numbers only, never a person's name. Open the card in the CRM for the person.
 - **Inventory dashboard:** `admin.html` (same address as the form, ending in `/admin.html`) shows every item with on hand, promised and available numbers, what is low or out, and how many requests, deliveries and counts are waiting. It can be printed or downloaded as a spreadsheet. Numbers come from `inventory.json`, refreshed about once an hour.
 - **Taking inventory:** on the dashboard, open **Take inventory**, type what is on the shelf and send. It emails the team and adds a card to the **Stock Counts** pipeline. Quantity On Hand changes only after someone drags the card to **Confirmed - Apply Count**. A confirmed count is the final word: it replaces the on-hand number, so confirm waiting deliveries first.
 - **Low-stock alerts:** when an item drops to its Low Stock Level, or runs out, staff get one email and an in-app alert.
@@ -63,6 +65,7 @@ The bottom of the request form invites churches, ministries and nonprofits to re
 | Hide an item from the public | Set **Listing Status** to Hidden |
 | Do a physical count | Dashboard (`/admin.html`) > **Take inventory**, then drag the card to **Confirmed - Apply Count** in the Stock Counts pipeline |
 | See everything in stock | Open the dashboard (`/admin.html`) |
+| See the whole program at a glance | Open the master dashboard (`/master.html`) |
 | Approve or fill a request | GHL > Opportunities > Resource Requests pipeline > drag the card to the next stage |
 | Review a church or partner that signed up | GHL > Opportunities > **Resource Partners** pipeline. Drag the card to **Approved Partner** (they get a text and an email) or **Declined** (they get an email) |
 | Fill a partner's bulk request | Arrange it with the partner, hand the items over, then record what left the shelf with **Take inventory** on the dashboard. Bulk items are not taken out of stock automatically |
@@ -85,6 +88,7 @@ Until this is done, the form still works and requests still reach GHL, but the i
 
 - `index.html`: the public form (settings are in the `CONFIG` block near the bottom)
 - `receive.html`: the staff delivery-log page
+- `master.html`: the master dashboard (stock, movement, boards, what needs attention)
 - `admin.html`: the staff inventory dashboard and stock count page
 - `partner.html`: the partner and church sign-up and bulk request form
 - `staff.html`: the staff guide, with links to every page and two printable QR-code flyers

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Master Resource Dashboard | Vital Signs Ministry</title>
+<style>
+  :root {
+    --ink: #1c2a33; --muted: #5a6670; --line: #d9e0e4; --bg: #f4f6f5; --card: #ffffff;
+    --brand: #0f5c4e; --brand-dark: #0a4439; --brand-tint: #e6f2ef;
+    --warn: #8a5a00; --warn-tint: #fdf3dc; --bad: #a3271f; --bad-tint: #fbe9e7;
+    --in: #257de0; --out: #f47230; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header.top { background: var(--brand); color: #fff; padding: 20px 16px 16px; }
+  header.top .in, main, footer.foot { max-width: 1240px; margin: 0 auto; }
+  header.top .org { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  header.top h1 { margin: 4px 0 4px; font-size: 26px; line-height: 1.2; }
+  header.top p { margin: 0; opacity: .92; }
+  nav.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  nav.links a { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; }
+  nav.links a:hover, nav.links a:focus-visible { background: rgba(255,255,255,.16); }
+  main { padding: 16px 16px 40px; }
+  footer.foot { padding: 0 16px 40px; color: var(--muted); font-size: 13px; }
+  a { color: var(--brand-dark); }
+  button:focus-visible, a:focus-visible, input:focus, select:focus { outline: 3px solid #7cc4b5; outline-offset: 1px; }
+  [hidden] { display: none !important; }
+
+  .note { background: var(--brand-tint); border-radius: 8px; padding: 9px 12px; font-size: 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .note.stale { background: var(--warn-tint); color: var(--warn); }
+  .note button { margin-left: auto; }
+  .alert { background: var(--bad-tint); color: var(--bad); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+  button.sm { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--brand); background: #fff; color: var(--brand-dark); cursor: pointer; }
+  button.sm:hover { background: var(--brand-tint); }
+  button.sm[aria-pressed="true"] { background: var(--brand); color: #fff; }
+
+  .kpis { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); margin-bottom: 14px; }
+  @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1100px) { .kpis { grid-template-columns: repeat(8, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+  .kpi .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .kpi .v { font-size: 26px; font-weight: 700; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .s { font-size: 12px; color: var(--muted); }
+  .kpi.warn { border-color: #e3c16f; background: var(--warn-tint); } .kpi.warn .v { color: var(--warn); }
+  .kpi.bad { border-color: #e0a39d; background: var(--bad-tint); } .kpi.bad .v { color: var(--bad); }
+
+  .grid { display: grid; gap: 14px; grid-template-columns: 1fr; margin-bottom: 14px; }
+  @media (min-width: 960px) { .grid.two { grid-template-columns: 1fr 1fr; } .grid.wide { grid-template-columns: 3fr 2fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+  .card h2 { margin: 0 0 2px; font-size: 18px; }
+  .card .sub { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .card .head { display: flex; gap: 10px; align-items: flex-start; }
+  .card .head > div { flex: 1; min-width: 0; }
+  .empty { padding: 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; font-size: 14px; }
+
+  ul.todo { list-style: none; margin: 0; padding: 0; }
+  ul.todo li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
+  ul.todo li:first-child { border-top: 0; }
+  .tag { flex: none; display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+  .tag.ok { background: var(--brand-tint); color: var(--brand-dark); }
+  .tag.low { background: var(--warn-tint); color: var(--warn); }
+  .tag.out, .tag.late { background: var(--bad-tint); color: var(--bad); }
+  .tag.off { background: #eceff1; color: var(--muted); }
+  .tag.in { background: #e3effc; color: #0f4a96; }
+  .tag.gone { background: #fde8dc; color: #8a3a0f; }
+
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: var(--muted); }
+  .chart .gridline { stroke: #e8ecee; stroke-width: 1; }
+  .chart .hit { fill: transparent; cursor: default; }
+  .chart .hit:hover { fill: rgba(15,92,78,.06); }
+  .tip { position: absolute; pointer-events: none; background: #1c2a33; color: #fff; font-size: 12px; line-height: 1.45; padding: 7px 9px; border-radius: 6px; white-space: nowrap; z-index: 5; transform: translate(-50%, -100%); }
+
+  .hbars { display: grid; gap: 7px; }
+  .hbar { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+  .hbar .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbar .track { height: 14px; background: #eef1f2; border-radius: 4px; }
+  .hbar .fill { height: 14px; background: var(--out); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .hbar .n { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 34px; text-align: right; }
+  h3.mini { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 8px; }
+  h3.mini:first-of-type { margin-top: 0; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .toolbar input, .toolbar select { font: inherit; padding: 8px 10px; border: 1px solid #b9c3c9; border-radius: 8px; background: #fff; color: var(--ink); }
+  .toolbar input { flex: 1 1 200px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; background: #fafbfb; position: sticky; top: 0; }
+  th button { font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td .code { color: var(--muted); font-size: 12px; }
+  #table td:first-child { min-width: 170px; }
+  #recent td:last-child { min-width: 220px; }
+  tr.low td { background: #fffaf0; } tr.out td { background: #fff5f4; }
+  .boards { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 620px) { .boards { grid-template-columns: 1fr 1fr; } }
+  .board { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .board b { display: block; margin-bottom: 4px; }
+  .board div { display: flex; justify-content: space-between; font-size: 14px; padding: 2px 0; }
+  .board div span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media print { header.top nav, .note button, .toolbar, button.sm { display: none !important; } body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="org">Vital Signs Ministry · Staff</div>
+    <h1>Master Resource Dashboard</h1>
+    <p>Everything in stock, everything coming in, and where it is all going.</p>
+    <nav class="links" aria-label="Staff pages">
+      <a href="admin.html#count">Take inventory</a>
+      <a href="receive.html">Log a delivery</a>
+      <a href="https://app.gohighlevel.com/v2/location/nUaIsosnzTDmS8kvVaof/opportunities/list" target="_blank" rel="noopener">Boards in the CRM</a>
+      <a href="index.html" target="_blank" rel="noopener">Request form</a>
+      <a href="partner.html" target="_blank" rel="noopener">Partner form</a>
+      <a href="staff.html">Staff guide and flyers</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div id="alert" class="alert" role="alert" hidden></div>
+  <div class="note" id="sync">Loading…</div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid wide">
+    <section class="card">
+      <h2>Needs attention</h2>
+      <p class="sub">What the team should act on now.</p>
+      <ul class="todo" id="todo"></ul>
+    </section>
+    <section class="card">
+      <h2>Boards right now</h2>
+      <p class="sub">How many cards sit in each stage.</p>
+      <div class="boards" id="boards"></div>
+    </section>
+  </div>
+
+  <div class="grid wide">
+    <section class="card">
+      <div class="head">
+        <div>
+          <h2>Stock in and out, by month</h2>
+          <p class="sub">Units added from confirmed deliveries and units given out on fulfilled requests.</p>
+        </div>
+        <button type="button" class="sm" id="flow-toggle" aria-pressed="false">Show as table</button>
+      </div>
+      <div id="flow-chart">
+        <div class="legend"><span><i style="background:var(--in)"></i>Came in</span><span><i style="background:var(--out)"></i>Went out</span></div>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="scroll" id="flow-table" hidden></div>
+    </section>
+    <section class="card">
+      <h2>Where it went, last 90 days</h2>
+      <p class="sub">Units given out on fulfilled requests.</p>
+      <div id="where"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:14px">
+    <div class="head">
+      <div>
+        <h2>All inventory</h2>
+        <p class="sub" id="inv-sub">Every item, what is on the shelf, what is promised, and how fast it is moving.</p>
+      </div>
+      <button type="button" class="sm" id="csv">Download spreadsheet</button>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search items" aria-label="Search items">
+      <select id="catsel" aria-label="Category"><option value="">All categories</option></select>
+      <select id="statsel" aria-label="Stock status">
+        <option value="">Any status</option>
+        <option value="attention">Low or out</option>
+        <option value="ok">In stock</option>
+        <option value="low">Low</option>
+        <option value="out">Out</option>
+        <option value="off">Hidden or discontinued</option>
+      </select>
+    </div>
+    <div class="scroll"><table id="table"></table></div>
+    <div class="empty" id="none" hidden>No items match.</div>
+  </section>
+
+  <section class="card">
+    <h2>Recent activity</h2>
+    <p class="sub">The latest stock movements. Open the card in the CRM for the person or partner.</p>
+    <div class="scroll"><table id="recent"></table></div>
+    <div class="empty" id="recent-none" hidden>No stock has moved yet. Fulfilled requests, confirmed deliveries and confirmed counts will appear here.</div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Vital Signs Ministry · Staff page. Numbers come from Go High Level and refresh on their own about every 10 minutes. This page reloads itself every 5 minutes.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var CONFIG = { inventoryUrl: "inventory.json", crm: "https://app.gohighlevel.com/v2/location/nUaIsosnzTDmS8kvVaof/opportunities/list", reloadMinutes: 5 };
+  var $ = function (id) { return document.getElementById(id); };
+  var data = null, items = [], sortKey = "status", sortDir = 1;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function fmt(n) { return (Number(n) || 0).toLocaleString("en-US"); }
+  function sum(list, f) { return list.reduce(function (s, x) { return s + (Number(f(x)) || 0); }, 0); }
+  function daysLeft(it) { return it.out_30 > 0 ? Math.floor(it.available / (it.out_30 / 30)) : null; }
+  function monthName(k) { var p = k.split("-"); return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(p[1]) - 1] + " " + p[0].slice(2); }
+  var STATUS = { ok: "In stock", low: "Low", out: "Out", off: "Not listed" };
+  function statusOf(it) { return it.listing !== "active" ? "off" : it.status; }
+
+  function load() {
+    fetch(CONFIG.inventoryUrl + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
+      .then(function (d) {
+        data = d; items = d.items || [];
+        $("alert").hidden = true;
+        renderAll();
+      })
+      .catch(function () {
+        $("alert").textContent = "The dashboard could not load the inventory numbers. Check your connection and reload the page.";
+        $("alert").hidden = false; $("sync").textContent = "Not loaded";
+      });
+  }
+
+  function renderSync() {
+    var when = new Date(data.synced_at), hours = (Date.now() - when.getTime()) / 36e5, el = $("sync");
+    var text = "Numbers last checked " + when.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ".";
+    el.className = "note" + (hours > 3 ? " stale" : "");
+    if (hours > 3) text += " That is more than 3 hours ago, so the automatic sync may have stopped. Tell the person who manages the system.";
+    el.innerHTML = "<span>" + esc(text) + '</span><button type="button" class="sm" id="reload">Refresh</button>';
+    $("reload").addEventListener("click", load);
+  }
+
+  function renderKpis() {
+    var active = items.filter(function (i) { return i.listing === "active"; });
+    var low = active.filter(function (i) { return i.status === "low"; }).length, out = active.filter(function (i) { return i.status === "out"; }).length;
+    var stages = (data.requests || {}).by_stage || {}, open = sum(Object.keys(stages), function (k) { return stages[k]; });
+    var out30 = sum(items, function (i) { return i.out_30; }), in30 = sum(items, function (i) { return i.in_30; });
+    var late = data.waiting_too_long || 0;
+    var k = [
+      ["Items", fmt(items.length), fmt(active.length) + " on the request form", ""],
+      ["Units on hand", fmt(sum(items, function (i) { return i.on_hand; })), fmt(sum(items, function (i) { return i.reserved; })) + " promised", ""],
+      ["Low stock", fmt(low), "at or under alert level", low ? "warn" : ""],
+      ["Out of stock", fmt(out), "hidden from the form", out ? "bad" : ""],
+      ["Open requests", fmt(open), fmt(stages["New Request"] || 0) + " new", ""],
+      ["Waiting too long", fmt(late), "cards past their limit", late ? "bad" : ""],
+      ["Given out, 30 days", fmt(out30), "units", ""],
+      ["Received, 30 days", fmt(in30), "units", ""]
+    ];
+    $("kpis").innerHTML = k.map(function (x) {
+      return '<div class="kpi ' + x[3] + '"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="s">' + x[2] + "</div></div>";
+    }).join("");
+  }
+
+  function renderTodo() {
+    var rows = [], f = data.flow || {}, stages = (data.requests || {}).by_stage || {};
+    (f.waiting || []).forEach(function (w) { rows.push(["late", "Late", esc(w)]); });
+    if (stages["New Request"]) rows.push(["low", "Review", fmt(stages["New Request"]) + " new request" + (stages["New Request"] === 1 ? "" : "s") + " to review on the Resource Requests board"]);
+    if (stages["Approved"]) rows.push(["low", "Pack", fmt(stages["Approved"]) + " approved request" + (stages["Approved"] === 1 ? "" : "s") + " to pack"]);
+    if (stages["Ready for Pickup / Delivery"]) rows.push(["low", "Hand off", fmt(stages["Ready for Pickup / Delivery"]) + " ready for pickup or delivery. Mark Fulfilled after the hand-off"]);
+    if (data.deliveries_waiting) rows.push(["low", "Confirm", fmt(data.deliveries_waiting) + " logged deliver" + (data.deliveries_waiting === 1 ? "y" : "ies") + " to confirm so the stock is added"]);
+    if (data.counts_waiting) rows.push(["low", "Confirm", fmt(data.counts_waiting) + " stock count" + (data.counts_waiting === 1 ? "" : "s") + " to confirm"]);
+    if (data.partners_waiting) rows.push(["low", "Review", fmt(data.partners_waiting) + " partner form" + (data.partners_waiting === 1 ? "" : "s") + " to review"]);
+    items.filter(function (i) { return i.listing === "active" && i.status === "out"; }).forEach(function (i) {
+      rows.push(["out", "Out", esc(i.name) + " is out of stock"]);
+    });
+    items.filter(function (i) { return i.listing === "active" && i.status === "low"; }).forEach(function (i) {
+      var d = daysLeft(i);
+      rows.push(["low", "Low", esc(i.name) + ": " + fmt(i.available) + " left (alert level " + fmt(i.low_level) + ")" + (d != null ? ", about " + d + " days at the current pace" : "")]);
+    });
+    items.filter(function (i) { var d = daysLeft(i); return i.listing === "active" && i.status === "ok" && d != null && d <= 14; }).forEach(function (i) {
+      rows.push(["low", "Running down", esc(i.name) + ": about " + daysLeft(i) + " days of stock left at the current pace"]);
+    });
+    (data.problems || []).forEach(function (p) { rows.push(["out", "Check", esc(p)]); });
+    $("todo").innerHTML = rows.length ? rows.map(function (r) {
+      return '<li><span class="tag ' + r[0] + '">' + r[1] + "</span><span>" + r[2] + "</span></li>";
+    }).join("") : '<li><span class="tag ok">All clear</span><span>Nothing is waiting on the team and nothing is low.</span></li>';
+  }
+
+  function renderBoards() {
+    var b = (data.flow || {}).boards || {}, h = "";
+    Object.keys(b).forEach(function (name) {
+      h += '<div class="board"><b>' + esc(name) + "</b>" + Object.keys(b[name]).map(function (s) {
+        return "<div><span>" + esc(s) + "</span><span>" + fmt(b[name][s]) + "</span></div>";
+      }).join("") + "</div>";
+    });
+    $("boards").innerHTML = h || '<div class="empty">Board counts appear after the next sync.</div>';
+  }
+
+  function renderFlow() {
+    var months = (data.flow || {}).months || [], box = $("chart");
+    var max = Math.max.apply(null, months.map(function (m) { return Math.max(m.units_in, m.units_out); }).concat([0]));
+    $("flow-table").innerHTML = "<table><thead><tr><th>Month</th><th class='n'>Came in</th><th class='n'>Went out</th><th class='n'>Deliveries</th><th class='n'>New requests</th><th class='n'>Fulfilled</th></tr></thead><tbody>" +
+      months.slice().reverse().map(function (m) {
+        return "<tr><td>" + monthName(m.month) + "</td><td class='n'>" + fmt(m.units_in) + "</td><td class='n'>" + fmt(m.units_out) + "</td><td class='n'>" + fmt(m.deliveries) + "</td><td class='n'>" + fmt(m.requests_new) + "</td><td class='n'>" + fmt(m.requests_fulfilled) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    if (!months.length || !max) {
+      box.innerHTML = '<div class="empty">No stock has moved yet. This chart fills in as deliveries are confirmed and requests are fulfilled.</div>';
+      return;
+    }
+    var W = 720, H = 240, L = 40, R = 8, T = 10, B = 26, pw = W - L - R, ph = H - T - B;
+    var step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
+    if (top / step > 5) { step *= 2; top = Math.ceil(max / step) * step; }
+    if (top / step < 3 && step >= 2) { step /= 2; }
+    var band = pw / months.length, bw = Math.max(4, Math.min(18, band / 2 - 3)), s = "";
+    for (var v = 0; v <= top; v += step) {
+      var y = T + ph - (v / top) * ph;
+      s += '<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + fmt(v) + "</text>";
+    }
+    function bar(x, val, color) {
+      if (!val) return "";
+      var h = Math.max(2, (val / top) * ph), r = Math.min(4, bw / 2, h), y0 = T + ph - h;
+      return '<path fill="' + color + '" d="M' + x + " " + (T + ph) + "V" + (y0 + r) + "q0 -" + r + " " + r + " -" + r + "h" + (bw - 2 * r) + "q" + r + " 0 " + r + " " + r + "V" + (T + ph) + 'z"/>';
+    }
+    months.forEach(function (m, i) {
+      var cx = L + band * i + band / 2;
+      s += bar(cx - bw - 1, m.units_in, "var(--in)") + bar(cx + 1, m.units_out, "var(--out)");
+      s += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle">' + monthName(m.month).split(" ")[0] + "</text>";
+      s += '<rect class="hit" data-i="' + i + '" x="' + (L + band * i) + '" y="' + T + '" width="' + band + '" height="' + ph + '"><title>' + monthName(m.month) + ": " + fmt(m.units_in) + " in, " + fmt(m.units_out) + " out</title></rect>";
+    });
+    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Units that came in and went out each month for the last 12 months">' + s + "</svg>";
+    var tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+    box.querySelectorAll(".hit").forEach(function (r) {
+      r.addEventListener("mousemove", function (e) {
+        var m = months[Number(r.getAttribute("data-i"))], bb = box.getBoundingClientRect();
+        tip.innerHTML = "<b>" + monthName(m.month) + "</b><br>Came in: " + fmt(m.units_in) + " units (" + fmt(m.deliveries) + " deliveries)<br>Went out: " + fmt(m.units_out) + " units (" + fmt(m.requests_fulfilled) + " requests)";
+        tip.style.left = Math.max(90, Math.min(bb.width - 90, e.clientX - bb.left)) + "px"; tip.style.top = (e.clientY - bb.top - 10) + "px"; tip.hidden = false;
+      });
+      r.addEventListener("mouseleave", function () { tip.hidden = true; });
+    });
+  }
+
+  function hbars(title, list) {
+    if (!list || !list.length) return "";
+    var max = Math.max.apply(null, list.map(function (x) { return x.units; }));
+    return '<h3 class="mini">' + title + '</h3><div class="hbars">' + list.map(function (x) {
+      return '<div class="hbar" title="' + esc(x.name) + ": " + fmt(x.units) + ' units"><span class="lab">' + esc(x.name) + '</span><span class="track"><span class="fill" style="display:block;width:' + Math.max(1, Math.round(x.units / max * 100)) + '%"></span></span><span class="n">' + fmt(x.units) + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function renderWhere() {
+    var f = data.flow || {};
+    var h = hbars("By category", f.out_by_category_90d) + hbars("Who it was for", f.out_by_purpose_90d) + hbars("Pickup or delivery", f.out_by_method_90d) + hbars("Most given items", f.top_items_90d);
+    $("where").innerHTML = h || '<div class="empty">Nothing has been given out in the last 90 days. This fills in as requests are marked Fulfilled.</div>';
+  }
+
+  var COLS = [
+    ["name", "Item", false], ["category", "Category", false], ["on_hand", "On hand", true], ["reserved", "Promised", true],
+    ["available", "Available", true], ["in_30", "In, 30 days", true], ["out_30", "Out, 30 days", true], ["days", "Days left", true],
+    ["status", "Status", false], ["total_distributed", "Given out, all time", true], ["location", "Location", false], ["last_received", "Last received", false]
+  ];
+  var RANK = { out: 0, low: 1, ok: 2, off: 3 };
+  function value(it, key) {
+    if (key === "days") { var d = daysLeft(it); return d == null ? Infinity : d; }
+    if (key === "status") return RANK[statusOf(it)];
+    return it[key];
+  }
+  function filtered() {
+    var q = $("q").value.trim().toLowerCase(), cat = $("catsel").value, st = $("statsel").value;
+    return items.filter(function (it) {
+      var s = statusOf(it);
+      if (cat && it.category !== cat) return false;
+      if (st === "attention" ? !(s === "low" || s === "out") : (st && s !== st)) return false;
+      return !q || (it.name + " " + it.code + " " + it.category + " " + (it.location || "")).toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) {
+      var x = value(a, sortKey), y = value(b, sortKey);
+      if (x === y) return a.name.localeCompare(b.name);
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir;
+    });
+  }
+  function renderTable() {
+    var rows = filtered();
+    $("none").hidden = rows.length > 0;
+    $("table").innerHTML = "<thead><tr>" + COLS.map(function (c) {
+      return '<th class="' + (c[2] ? "n" : "") + '" aria-sort="' + (sortKey === c[0] ? (sortDir > 0 ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + c[0] + '">' + c[1] + (sortKey === c[0] ? (sortDir > 0 ? " ▲" : " ▼") : "") + "</button></th>";
+    }).join("") + "</tr></thead><tbody>" + rows.map(function (it) {
+      var s = statusOf(it), d = daysLeft(it);
+      return '<tr class="' + (s === "low" || s === "out" ? s : "") + '"><td><b>' + esc(it.name) + '</b><div class="code">' + esc(it.code) + (it.unit ? " · per " + esc(String(it.unit).toLowerCase()) : "") + "</div></td><td>" + esc(it.category) +
+        '</td><td class="n">' + fmt(it.on_hand) + '</td><td class="n">' + fmt(it.reserved) + '</td><td class="n"><b>' + fmt(it.available) + '</b></td><td class="n">' + fmt(it.in_30) + '</td><td class="n">' + fmt(it.out_30) +
+        '</td><td class="n">' + (d == null ? "–" : fmt(d)) + '</td><td><span class="tag ' + s + '">' + STATUS[s] + '</span></td><td class="n">' + fmt(it.total_distributed) + "</td><td>" + esc(it.location || "–") + "</td><td>" + esc(it.last_received || "–") + "</td></tr>";
+    }).join("") + "</tbody>";
+    $("inv-sub").textContent = rows.length + " of " + items.length + " items shown. \"Days left\" is what is available divided by the last 30 days' pace.";
+  }
+  $("table").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-sort]"); if (!b) return;
+    var k = b.getAttribute("data-sort");
+    if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
+    renderTable();
+  });
+  ["q", "catsel", "statsel"].forEach(function (id) { $(id).addEventListener("input", renderTable); });
+
+  function renderRecent() {
+    var list = (data.flow || {}).recent || [];
+    $("recent-none").hidden = list.length > 0;
+    var KIND = { "in": ["in", "Came in"], out: ["gone", "Went out"], count: ["off", "Stock count"] };
+    $("recent").innerHTML = list.length ? "<thead><tr><th>Date</th><th>What</th><th>Card</th><th class='n'>Units</th><th>Items</th></tr></thead><tbody>" + list.map(function (r) {
+      var k = KIND[r.kind] || ["off", r.kind];
+      return "<tr><td style='white-space:nowrap'>" + esc(r.date) + '</td><td><span class="tag ' + k[0] + '">' + k[1] + "</span></td><td style='white-space:nowrap'>" + esc(r.ref) + '</td><td class="n">' + (r.kind === "count" ? "–" : fmt(r.units)) + "</td><td>" + esc(r.items) + "</td></tr>";
+    }).join("") + "</tbody>" : "";
+  }
+
+  function renderAll() {
+    renderSync(); renderKpis(); renderTodo(); renderBoards(); renderFlow(); renderWhere();
+    var sel = $("catsel"), keep = sel.value, cats = [];
+    items.forEach(function (i) { if (cats.indexOf(i.category) < 0) cats.push(i.category); });
+    sel.innerHTML = '<option value="">All categories</option>' + cats.sort().map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+    sel.value = keep;
+    renderTable(); renderRecent();
+  }
+
+  $("flow-toggle").addEventListener("click", function () {
+    var table = $("flow-table").hidden;
+    $("flow-table").hidden = !table; $("flow-chart").hidden = table;
+    this.setAttribute("aria-pressed", String(table)); this.textContent = table ? "Show as chart" : "Show as table";
+  });
+  $("csv").addEventListener("click", function () {
+    var head = ["Item", "Code", "Category", "Unit", "On hand", "Promised", "Available", "In 30 days", "Out 30 days", "Days left", "Status", "Alert level", "Received all time", "Given out all time", "Location", "Last received", "Last counted"];
+    var lines = [head].concat(filtered().map(function (it) {
+      var d = daysLeft(it);
+      return [it.name, it.code, it.category, it.unit, it.on_hand, it.reserved, it.available, it.in_30, it.out_30, d == null ? "" : d, STATUS[statusOf(it)], it.low_level, it.total_received, it.total_distributed, it.location, it.last_received, it.last_counted];
+    }));
+    var csv = lines.map(function (r) { return r.map(function (c) { c = String(c == null ? "" : c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+    a.download = "resource-inventory-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  load();
+  setInterval(load, CONFIG.reloadMinutes * 60000);
+})();
+</script>
+</body>
+</html>
