@@ -47,6 +47,13 @@ The bottom of the request form invites churches, ministries and nonprofits to re
 4. Staff drag the card to **Approved Partner** or **Declined**. Approved partners get the tag `resource partner` and instructions for sending bulk requests.
 5. The dashboard shows how many partner forms are waiting for review.
 
+## Reminders and flyers
+
+- **Waiting reminder.** Each weekday morning the sync emails the team if anything has sat too long: a request 2 days in New Request or Under Review, 5 days in Approved or Ready, or a delivery, stock count or partner form 3 days without review. Nothing is sent when nothing is waiting. The dashboard also shows a red "Requests waiting too long" count.
+- **Weekly summary.** Mondays. It now includes new partner forms, partner forms waiting, and approved partners.
+- **Staff guide and flyers** (`/staff.html`, linked from the dashboard). One page with every link, the day-to-day steps, and two flyers to print: a bilingual "request supplies" flyer and a partner flyer, each with a QR code.
+- **Partner page in Spanish.** The partner form has the same Español switch as the request form. Answers still reach staff in English, with a note when the form was filled in Spanish. The partner's confirmation messages are in English.
+
 ## Day to day
 
 | I want to... | Do this |
@@ -80,6 +87,7 @@ Until this is done, the form still works and requests still reach GHL, but the i
 - `receive.html`: the staff delivery-log page
 - `admin.html`: the staff inventory dashboard and stock count page
 - `partner.html`: the partner and church sign-up and bulk request form
+- `staff.html`: the staff guide, with links to every page and two printable QR-code flyers
 - `inventory.json`: the full stock picture the dashboard shows (written by the sync)
 - `catalog.json`: the item list the form shows (written by the sync)
 - `items-all.json`: every item, without quantities, for the delivery page (written by the sync)

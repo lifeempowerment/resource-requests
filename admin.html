@@ -181,6 +181,7 @@
     <div class="links">
       <a href="receive.html">Log a partner delivery</a>
       <a href="partner.html">Partner sign-up form</a>
+      <a href="staff.html">Staff guide and flyers</a>
       <a href="index.html" target="_blank" rel="noopener">Public request form</a>
       <a href="https://app.gohighlevel.com/v2/location/nUaIsosnzTDmS8kvVaof/opportunities/list" target="_blank" rel="noopener">Open request boards in the CRM</a>
       <button type="button" id="csv">Download spreadsheet</button>
@@ -346,6 +347,7 @@
     Object.keys(s).forEach(function (k) { h += '<div class="stage"><b>' + fmt(s[k]) + "</b><span>" + esc(k) + "</span></div>"; });
     h += '<div class="stage"><b>' + fmt(data.deliveries_waiting) + "</b><span>Deliveries to confirm</span></div>";
     h += '<div class="stage"><b>' + fmt(data.counts_waiting) + "</b><span>Stock counts to confirm</span></div>";
+    if (data.requests_waiting_too_long) h += '<div class="stage" style="border-color:#a3271f"><b style="color:#a3271f">' + fmt(data.requests_waiting_too_long) + "</b><span>Requests waiting too long</span></div>";
     if (data.partners_waiting != null) h += '<div class="stage"><b>' + fmt(data.partners_waiting) + "</b><span>Partner forms to review</span></div>";
     $("stages").innerHTML = h; $("work").hidden = false;
   }

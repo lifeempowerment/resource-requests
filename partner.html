@@ -128,6 +128,7 @@
 
 <header class="top">
   <div class="in">
+    <button type="button" class="lang" id="lang" lang="es">Español</button>
     <div class="org">Vital Signs Ministry</div>
     <h1>Partner With Us</h1>
     <p>For churches, ministries, nonprofits and programs that serve people coming home. Register as a partner and tell us which items you need in bulk.</p>
@@ -279,6 +280,120 @@
   var $ = function (id) { return document.getElementById(id); };
   var form = $("form"), startedAt = Date.now(), sending = false;
 
+  // ---- Language (English / Spanish) ---------------------------------------
+  // Answers are always sent to staff in English; only what the visitor reads changes.
+  var ES = {
+    "Partner With Us": "Sea nuestro aliado",
+    "Partner Bulk Request": "Solicitud en cantidad para aliados",
+    "For churches, ministries, nonprofits and programs that serve people coming home. Register as a partner and tell us which items you need in bulk.": "Para iglesias, ministerios, organizaciones sin fines de lucro y programas que sirven a personas que regresan a casa. Regístrese como aliado y díganos qué artículos necesita en cantidad.",
+    "Need items for yourself or your household? Use the": "¿Necesita artículos para usted o su hogar? Use el",
+    "resource request form": "formulario de solicitud de recursos",
+    "instead.": "en su lugar.",
+    "What do you need today?": "¿Qué necesita hoy?",
+    "Choose one.": "Elija una opción.",
+    "Register as a new partner": "Registrarme como nuevo aliado",
+    "Bulk request from a current partner": "Solicitud en cantidad de un aliado actual",
+    "Your organization": "Su organización",
+    "Tell us who you are.": "Díganos quiénes son.",
+    "Organization name": "Nombre de la organización",
+    "Enter your organization's name.": "Escriba el nombre de su organización.",
+    "Type of organization": "Tipo de organización",
+    "Choose one": "Elija una opción",
+    "Church or ministry": "Iglesia o ministerio",
+    "Nonprofit": "Organización sin fines de lucro",
+    "Reentry or transitional housing program": "Programa de reinserción o vivienda de transición",
+    "Shelter or outreach": "Albergue o alcance comunitario",
+    "Government or court program": "Programa del gobierno o de la corte",
+    "Business": "Negocio",
+    "Other": "Otro",
+    "Choose a type.": "Elija un tipo.",
+    "Registered nonprofit or church?": "¿Es una iglesia u organización sin fines de lucro registrada?",
+    "Yes": "Sí", "No": "No", "In progress": "En trámite", "Not sure": "No estoy seguro",
+    "Website or social page": "Sitio web o página social",
+    "(optional)": "(opcional)",
+    "Address": "Dirección",
+    "(street, city, state, ZIP)": "(calle, ciudad, estado, código postal)",
+    "(optional, for delivery)": "(opcional, para entregas)",
+    "Enter your organization's address.": "Escriba la dirección de su organización.",
+    "Contact person": "Persona de contacto",
+    "We will text and email this person.": "Le enviaremos mensajes de texto y correos a esta persona.",
+    "First name": "Nombre", "Enter a first name.": "Escriba un nombre.",
+    "Last name": "Apellido", "Enter a last name.": "Escriba un apellido.",
+    "Role or title": "Cargo o título", "Enter your role.": "Escriba su cargo.",
+    "Pastor, director, case manager": "Pastor, director, administrador de casos",
+    "Mobile phone": "Teléfono celular", "Enter a 10-digit phone number.": "Escriba un número de teléfono de 10 dígitos.",
+    "Email": "Correo electrónico", "Enter a valid email address.": "Escriba un correo electrónico válido.",
+    "Who you serve": "A quiénes sirven",
+    "This helps us share items fairly.": "Esto nos ayuda a repartir los artículos de manera justa.",
+    "Who do you serve?": "¿A quiénes sirven?",
+    "Men coming home from prison, families, veterans": "Hombres que salen de prisión, familias, veteranos",
+    "Tell us who you serve.": "Díganos a quiénes sirven.",
+    "About how many people each month?": "¿Aproximadamente cuántas personas cada mes?",
+    "Enter a number.": "Escriba un número.",
+    "Bulk items you need": "Artículos que necesita en cantidad",
+    "Bulk items depend on what we have in stock. We will confirm what is available.": "Los artículos en cantidad dependen de lo que tengamos disponible. Le confirmaremos qué hay.",
+    "Categories": "Categorías",
+    "(choose all that apply)": "(elija todas las que correspondan)",
+    "Choose at least one category.": "Elija al menos una categoría.",
+    "Food & pantry": "Alimentos y despensa", "Hygiene & personal care": "Higiene y cuidado personal",
+    "Clothing & shoes": "Ropa y zapatos", "Bedding & linens": "Ropa de cama",
+    "Household & kitchen": "Hogar y cocina", "Baby & family": "Bebés y familia",
+    "Work & school supplies": "Artículos de trabajo y escuela",
+    "Items and quantities": "Artículos y cantidades",
+    "One per line. Example:\n50 hygiene kits\n20 food boxes\n30 blankets": "Uno por línea. Ejemplo:\n50 kits de higiene\n20 cajas de alimentos\n30 cobijas",
+    "List the items and how many you need.": "Escriba los artículos y cuántos necesita.",
+    "How often?": "¿Con qué frecuencia?",
+    "One time": "Una sola vez", "Monthly": "Cada mes", "Every few months": "Cada pocos meses", "As needed": "Cuando haga falta",
+    "Choose how often.": "Elija la frecuencia.",
+    "Pickup or delivery?": "¿Recoger o entrega?",
+    "We can pick up": "Podemos recoger", "We need delivery": "Necesitamos entrega", "Either works": "Cualquiera de las dos",
+    "Do you have space to store items?": "¿Tiene espacio para guardar artículos?",
+    "A little": "Un poco",
+    "Anything else we should know?": "¿Algo más que debamos saber?",
+    "I am authorized to speak for this organization. Items we receive will be given free of charge to people in need and will not be sold. I agree that Vital Signs Ministry may text and email me about this form.": "Estoy autorizado para hablar en nombre de esta organización. Los artículos que recibamos se entregarán gratis a personas necesitadas y no se venderán. Acepto que Vital Signs Ministry me envíe mensajes de texto y correos sobre este formulario.",
+    "Please check the box to continue.": "Marque la casilla para continuar.",
+    "Thank you. We received your form.": "Gracias. Recibimos su formulario.",
+    "Your reference number": "Su número de referencia",
+    "We sent a text and an email to confirm. A team member will review your form and contact you about what is available and how to arrange pickup or delivery.": "Le enviamos un mensaje de texto y un correo para confirmar (en inglés). Un miembro del equipo revisará su formulario y se comunicará con usted sobre lo que hay disponible y cómo coordinar la recogida o la entrega.",
+    "Questions? Call": "¿Preguntas? Llame al",
+    "and mention your reference number.": "y mencione su número de referencia.",
+    "Go to the resource request form": "Ir al formulario de solicitud de recursos",
+    "Partner registration": "Registro de aliado", "Bulk request": "Solicitud en cantidad",
+    "Send form": "Enviar formulario", "Sending…": "Enviando…",
+    "Something went wrong. Please try again in a moment.": "Algo salió mal. Inténtelo de nuevo en un momento.",
+    "Your form could not be sent. Check your connection and try again, or call 1-877-720-4246.": "No se pudo enviar su formulario. Revise su conexión e inténtelo de nuevo, o llame al 1-877-720-4246."
+  };
+  var lang = "en", nodes = [], attrs = [];
+  function t(s) { return lang === "es" && Object.prototype.hasOwnProperty.call(ES, s) ? ES[s] : s; }
+  function collectText() {
+    // Fix option values to English before any text changes.
+    Array.prototype.forEach.call(document.querySelectorAll("select option"), function (o) { if (o.value) o.value = o.textContent; });
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var tag = n.parentNode && n.parentNode.nodeName;
+      if (tag === "SCRIPT" || tag === "STYLE" || (n.parentNode.id === "lang")) continue;
+      var key = n.nodeValue.trim();
+      if (key && Object.prototype.hasOwnProperty.call(ES, key)) nodes.push({ node: n, en: n.nodeValue, key: key });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[placeholder],[aria-label]"), function (el) {
+      ["placeholder", "aria-label"].forEach(function (a) {
+        var v = el.getAttribute(a);
+        if (v && Object.prototype.hasOwnProperty.call(ES, v)) attrs.push({ el: el, attr: a, en: v });
+      });
+    });
+  }
+  function applyLang(next) {
+    lang = next === "es" ? "es" : "en";
+    try { localStorage.setItem("rr-lang", lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    nodes.forEach(function (x) { x.node.nodeValue = x.en.replace(x.key, t(x.key)); });
+    attrs.forEach(function (x) { x.el.setAttribute(x.attr, t(x.en)); });
+    $("lang").textContent = lang === "es" ? "English" : "Español";
+    $("lang").setAttribute("lang", lang === "es" ? "en" : "es");
+    if (!sending) $("next").textContent = t("Send form");
+    applyType();
+  }
+
   function val(id) { return $(id).value.trim(); }
   function clean(s) { return String(s).replace(/[<>]/g, "").replace(/[ \t]+\n/g, "\n").trim(); }
   function digits(s) { var d = String(s).replace(/\D/g, ""); return d.length === 11 && d[0] === "1" ? d.slice(1) : d; }
@@ -297,9 +412,10 @@
   function applyType() {
     var bulk = isBulk();
     Array.prototype.forEach.call(document.querySelectorAll(".reg"), function (el) { el.hidden = bulk; });
-    $("addr-opt").textContent = bulk ? "(optional, for delivery)" : "(street, city, state, ZIP)";
-    $("count").textContent = bulk ? "Bulk request" : "Partner registration";
-    document.querySelector("header.top h1").textContent = bulk ? "Partner Bulk Request" : "Partner With Us";
+    $("addr-opt").textContent = t(bulk ? "(optional, for delivery)" : "(street, city, state, ZIP)");
+    $("count").textContent = t(bulk ? "Bulk request" : "Partner registration");
+    document.querySelector("header.top h1").textContent = t(bulk ? "Partner Bulk Request" : "Partner With Us");
+    document.title = t(bulk ? "Partner Bulk Request" : "Partner With Us") + " | Vital Signs Ministry";
   }
   $("type-wrap").addEventListener("change", applyType);
 
@@ -360,20 +476,21 @@
       frequency: val("frequency"),
       fulfillment: val("fulfillment"),
       storage: bulk ? "Not asked" : val("storage"),
-      notes: clean(val("notes")) || "None",
+      notes: (clean(val("notes")) || "None") + (lang === "es" ? " | Prefers Spanish (form filled in Spanish)" : ""),
+      language: lang === "es" ? "Spanish" : "English",
       consent: "Yes",
       submitted_at: new Date().toISOString(),
       source: "Resource Partner Form"
     };
   }
   function fail(msg) {
-    sending = false; $("next").disabled = false; $("next").textContent = "Send form";
-    $("alert").textContent = msg; $("alert").hidden = false; window.scrollTo(0, 0);
+    sending = false; $("next").disabled = false; $("next").textContent = t("Send form");
+    $("alert").textContent = t(msg); $("alert").hidden = false; window.scrollTo(0, 0);
   }
   function send() {
     if (sending) return;
     if ($("website_hp").value || Date.now() - startedAt < 4000) return fail("Something went wrong. Please try again in a moment.");
-    sending = true; $("next").disabled = true; $("next").textContent = "Sending…"; $("alert").hidden = true;
+    sending = true; $("next").disabled = true; $("next").textContent = t("Sending…"); $("alert").hidden = true;
     var data = payload();
     fetch(CONFIG.webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { if (!r.ok) throw new Error("status " + r.status); finish(data); })
@@ -390,7 +507,12 @@
   if (/[#&?]bulk\b/.test(window.location.hash + window.location.search)) {
     form.querySelector('input[name="request_type"][value^="Bulk"]').checked = true;
   }
-  applyType();
+  collectText();
+  $("lang").addEventListener("click", function () { applyLang(lang === "es" ? "en" : "es"); });
+  var saved = null;
+  try { saved = localStorage.getItem("rr-lang"); } catch (e) {}
+  if (!saved && /^es/i.test(navigator.language || "")) saved = "es";
+  applyLang(saved === "es" ? "es" : "en");
 })();
 </script>
 </body>

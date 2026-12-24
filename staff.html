@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff Guide and Flyers | Vital Signs Ministry</title>
+<style>
+  :root {
+    --ink: #1c2a33;
+    --muted: #5a6670;
+    --line: #d9e0e4;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --brand: #0f5c4e;
+    --brand-dark: #0a4439;
+    --brand-tint: #e6f2ef;
+    --warn: #8a5a00;
+    --warn-tint: #fdf3dc;
+    --bad: #a3271f;
+    --bad-tint: #fbe9e7;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header.top { background: var(--brand); color: #fff; padding: 22px 16px 20px; }
+  header.top .in, main, footer.foot { max-width: 760px; margin: 0 auto; }
+  header.top .org { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  header.top h1 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; }
+  header.top p { margin: 0; opacity: .92; font-size: 15px; }
+  main { padding: 16px 16px 120px; }
+
+  .steps { display: flex; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+  .steps li { flex: 1; font-size: 12px; color: var(--muted); padding-top: 8px; border-top: 4px solid var(--line); }
+  .steps li.on { border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
+  .steps li.done { border-color: var(--brand); }
+  .steps li span { display: none; }
+  @media (min-width: 560px) { .steps li span { display: inline; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .grid { display: grid; gap: 12px; }
+  @media (min-width: 560px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+
+  label.f { display: block; font-size: 14px; font-weight: 600; }
+  label.f .opt { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=tel], input[type=email], input[type=date], input[type=number], input[type=search], select, textarea {
+    width: 100%; margin-top: 5px; padding: 11px 12px; font: inherit; color: var(--ink);
+    background: #fff; border: 1px solid #b9c3c9; border-radius: 8px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, .choice input:focus-visible + span {
+    outline: 3px solid #7cc4b5; outline-offset: 1px;
+  }
+  .err { color: var(--bad); font-size: 13px; margin-top: 4px; display: none; }
+  .bad input, .bad select, .bad textarea { border-color: var(--bad); }
+  .bad .err { display: block; }
+
+  .choices { display: grid; gap: 8px; margin-top: 6px; }
+  @media (min-width: 560px) { .choices.two { grid-template-columns: 1fr 1fr; } }
+  .choice { position: relative; display: block; }
+  .choice input { position: absolute; opacity: 0; }
+  .choice span { display: block; padding: 11px 12px; border: 1px solid #b9c3c9; border-radius: 8px; background: #fff; cursor: pointer; font-size: 15px; }
+  .choice input:checked + span { border-color: var(--brand); background: var(--brand-tint); font-weight: 600; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .toolbar input[type=search] { flex: 1 1 220px; margin-top: 0; }
+  .toolbar select { flex: 0 1 220px; margin-top: 0; }
+  .cat { margin: 18px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-dark); }
+  .item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .item .info { flex: 1; min-width: 0; }
+  .item .name { font-weight: 600; }
+  .item .desc { color: var(--muted); font-size: 14px; }
+  .item .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill.ok { background: var(--brand-tint); color: var(--brand-dark); }
+  .pill.low { background: var(--warn-tint); color: var(--warn); }
+  .pill.out { background: #eceff1; color: var(--muted); }
+  .qty { display: flex; align-items: center; gap: 0; flex: none; }
+  .qty button { width: 40px; height: 40px; border: 1px solid #b9c3c9; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
+  .qty button:first-child { border-radius: 8px 0 0 8px; }
+  .qty button:last-child { border-radius: 0 8px 8px 0; }
+  .qty button:disabled { color: #b9c3c9; cursor: not-allowed; }
+  .qty input { width: 52px; height: 40px; margin: 0; padding: 0; text-align: center; border-radius: 0; border-left: 0; border-right: 0; -moz-appearance: textfield; }
+  .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .item.picked .name { color: var(--brand-dark); }
+  .empty { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+
+  table.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.sum th, table.sum td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.sum th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  table.sum td.n, table.sum th.n { text-align: right; white-space: nowrap; }
+  dl.rev { margin: 0; display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 15px; }
+  dl.rev dt { color: var(--muted); }
+  dl.rev dd { margin: 0; word-break: break-word; }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; }
+  .bar .in { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .bar .count { flex: 1; font-size: 14px; color: var(--muted); }
+  .bar .count b { color: var(--ink); }
+  button.btn { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; }
+  button.btn:hover { background: var(--brand-dark); }
+  button.btn.ghost { background: #fff; color: var(--brand-dark); }
+  button.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  .note { background: var(--brand-tint); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .alert { background: var(--bad-tint); color: var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+  .done h2 { font-size: 24px; }
+  .reqno { display: inline-block; font: 700 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--brand-tint); color: var(--brand-dark); padding: 10px 14px; border-radius: 8px; margin: 6px 0 12px; }
+  footer.foot { padding: 0 16px 130px; color: var(--muted); font-size: 13px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .lang { float: right; margin: 0 0 8px 12px; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 40px; }
+  .lang:hover, .lang:focus-visible { background: rgba(255,255,255,.15); }
+  [hidden] { display: none !important; }
+  .staff { background: #fff4d6; color: #5c4300; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+  .tiles { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 560px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  a.tile { display: block; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); text-decoration: none; }
+  a.tile:hover, a.tile:focus-visible { border-color: var(--brand); background: var(--brand-tint); }
+  a.tile b { display: block; color: var(--brand-dark); font-size: 16px; }
+  a.tile span { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+  a.tile small { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; word-break: break-all; }
+  ol.how { margin: 0; padding-left: 20px; } ol.how li { margin-bottom: 8px; }
+  table.sum td:first-child { font-weight: 600; width: 38%; }
+  main { padding-bottom: 40px; } footer.foot { padding-bottom: 40px; }
+  .flyer { border: 2px solid var(--brand); border-radius: 14px; padding: 22px; text-align: center; background: #fff; margin-top: 12px; }
+  .flyer .org { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-dark); font-weight: 700; }
+  .flyer h3 { font-size: 30px; line-height: 1.15; margin: 8px 0 4px; }
+  .flyer .es { font-size: 20px; color: var(--muted); margin: 0 0 10px; }
+  .flyer p { margin: 6px auto; max-width: 520px; }
+  .flyer .qr { width: 240px; height: 240px; margin: 12px auto 6px; display: block; }
+  .flyer .url { font: 700 19px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--brand-dark); word-break: break-all; }
+  .flyer .small { font-size: 14px; color: var(--muted); }
+  @media print {
+    @page { margin: 0.5in; }
+    body { background: #fff; }
+    header.top, footer.foot, .card, .noprint { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .flyer { display: none; border: 3px solid #000; margin: 0; padding: 0.5in 0.4in; min-height: 9.4in; display: none; flex-direction: column; justify-content: center; }
+    body.print-request #flyer-request, body.print-partner #flyer-partner { display: flex; }
+    .flyer h3 { font-size: 46px; } .flyer .es { font-size: 28px; } .flyer p { font-size: 19px; max-width: none; }
+    .flyer .qr { width: 3.6in; height: 3.6in; } .flyer .url { font-size: 24px; color: #000; } .flyer .org { color: #000; font-size: 16px; }
+    .flyer .small { font-size: 16px; color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="org">Vital Signs Ministry · Staff</div>
+    <h1>Staff Guide and Flyers</h1>
+    <p>Every page, what to do each day, and flyers you can print and hand out.</p>
+  </div>
+</header>
+
+<main>
+  <div class="staff">For staff and volunteers only. Please do not share this page with the public.</div>
+
+  <section class="card">
+    <h2>Pages</h2>
+    <p class="sub">The first two are for the public. The rest are for the team.</p>
+    <div class="tiles">
+      <a class="tile" href="index.html"><b>Resource request form</b><span>People ask for items here. English and Spanish.</span><small>resourcerequest.vitalsignsministry.org</small></a>
+      <a class="tile" href="partner.html"><b>Partner sign-up and bulk requests</b><span>Churches, ministries and nonprofits.</span><small>resourcepartner.vitalsignsministry.org</small></a>
+      <a class="tile" href="admin.html"><b>Inventory dashboard</b><span>What is in stock, what is low, what is waiting.</span><small>inventorydashboard.vitalsignsministry.org</small></a>
+      <a class="tile" href="admin.html#count"><b>Take inventory</b><span>Count the shelves and correct the numbers.</span></a>
+      <a class="tile" href="receive.html"><b>Log a delivery</b><span>Record what a partner or donor dropped off.</span><small>deliverylog.vitalsignsministry.org</small></a>
+      <a class="tile" href="https://app.gohighlevel.com/v2/location/nUaIsosnzTDmS8kvVaof/opportunities/list" target="_blank" rel="noopener"><b>Boards in the CRM</b><span>Resource Requests, Partner Deliveries, Stock Counts, Resource Partners.</span></a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>When a request comes in</h2>
+    <p class="sub">Each time you drag the card, the person gets a text and an email in their language.</p>
+    <ol class="how">
+      <li>You get an email, a text and an alert. The card is in <b>New Request</b> on the Resource Requests board.</li>
+      <li>Drag it to <b>Under Review</b> while you check it, then to <b>Approved</b>. The items are now held for this person.</li>
+      <li>Pack the items and drag the card to <b>Ready for Pickup / Delivery</b>.</li>
+      <li>After the hand-off, drag it to <b>Fulfilled</b>. The items come out of stock within minutes.</li>
+      <li>If you cannot help, drag it to <b>Denied / Cancelled</b>. The person is told kindly and asked to call.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Everything else</h2>
+    <table class="sum">
+      <tbody>
+        <tr><td>A delivery arrives</td><td>Log it on the delivery page. Then drag its card to <b>Confirmed - Add to Stock</b> on the Partner Deliveries board.</td></tr>
+        <tr><td>Count the shelves</td><td>Dashboard, <b>Take inventory</b>. Then drag the card to <b>Confirmed - Apply Count</b> on the Stock Counts board.</td></tr>
+        <tr><td>A church or partner signs up</td><td>Open the Resource Partners board. Drag the card to <b>Approved Partner</b> or <b>Declined</b>. They are told either way.</td></tr>
+        <tr><td>A partner gets bulk items</td><td>Arrange it with them. After the hand-off, use <b>Take inventory</b> to record what left. Bulk items do not come out of stock on their own.</td></tr>
+        <tr><td>Add a new item</td><td>CRM, Resource Items, Add. Give it a unique Item Code and set Listing Status to Active.</td></tr>
+        <tr><td>Hide an item</td><td>Set its Listing Status to Hidden. Items that run out hide themselves.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>What the system sends you</h2>
+    <table class="sum">
+      <tbody>
+        <tr><td>New request or partner form</td><td>Email, text and in-app alert, right away.</td></tr>
+        <tr><td>Low or out of stock</td><td>Email and alert when an item drops to its alert level.</td></tr>
+        <tr><td>Something is waiting too long</td><td>One email each weekday morning, only if a request has sat 2 days without review, or 5 days after approval, or a delivery, count or partner form has waited 3 days.</td></tr>
+        <tr><td>Weekly summary</td><td>Monday morning: requests, deliveries, partners, most requested items and what needs restocking.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Flyers to print</h2>
+    <p class="sub">Post them or hand them out. People scan the code with a phone camera. Each prints on one page.</p>
+    <p style="margin:0;display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn" data-print="request">Print the request flyer</button>
+      <button type="button" class="btn ghost" data-print="partner">Print the partner flyer</button>
+    </p>
+  </section>
+
+  <div class="flyer" id="flyer-request">
+    <div class="org">Vital Signs Ministry</div>
+    <h3>Need supplies? Request them here.</h3>
+    <p class="es" lang="es">¿Necesita artículos? Pídalos aquí.</p>
+    <p>Food, hygiene items, bedding and more, free for people coming home and their families.</p>
+    <p lang="es">Alimentos, artículos de higiene, ropa de cama y más, gratis para personas que regresan a casa y sus familias.</p>
+    <svg class="qr" viewBox="0 0 37 37" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M2 2h7v1h-7zM10 2h4v1h-4zM15 2h2v1h-2zM18 2h2v1h-2zM21 2h5v1h-5zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM20 3h1v1h-1zM23 3h1v1h-1zM25 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM19 4h1v1h-1zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM19 7h1v1h-1zM21 7h4v1h-4zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM13 9h1v1h-1zM19 9h2v1h-2zM22 9h1v1h-1zM26 9h1v1h-1zM2 10h1v1h-1zM4 10h2v1h-2zM7 10h3v1h-3zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h4v1h-4zM23 10h1v1h-1zM25 10h2v1h-2zM28 10h1v1h-1zM31 10h1v1h-1zM33 10h2v1h-2zM3 11h1v1h-1zM6 11h2v1h-2zM9 11h2v1h-2zM13 11h1v1h-1zM18 11h1v1h-1zM21 11h3v1h-3zM25 11h1v1h-1zM28 11h2v1h-2zM31 11h4v1h-4zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM13 12h2v1h-2zM16 12h1v1h-1zM18 12h2v1h-2zM23 12h4v1h-4zM28 12h4v1h-4zM33 12h2v1h-2zM2 13h2v1h-2zM5 13h2v1h-2zM9 13h4v1h-4zM15 13h2v1h-2zM18 13h1v1h-1zM20 13h3v1h-3zM25 13h2v1h-2zM28 13h2v1h-2zM31 13h1v1h-1zM33 13h2v1h-2zM2 14h1v1h-1zM5 14h6v1h-6zM12 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM25 14h3v1h-3zM30 14h2v1h-2zM33 14h2v1h-2zM5 15h3v1h-3zM9 15h2v1h-2zM12 15h1v1h-1zM14 15h2v1h-2zM18 15h3v1h-3zM26 15h2v1h-2zM29 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM8 16h3v1h-3zM12 16h3v1h-3zM16 16h3v1h-3zM20 16h1v1h-1zM23 16h2v1h-2zM28 16h5v1h-5zM3 17h4v1h-4zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h2v1h-2zM18 17h1v1h-1zM20 17h6v1h-6zM27 17h6v1h-6zM2 18h1v1h-1zM4 18h2v1h-2zM8 18h4v1h-4zM13 18h2v1h-2zM17 18h1v1h-1zM21 18h1v1h-1zM23 18h2v1h-2zM27 18h2v1h-2zM30 18h3v1h-3zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM12 19h2v1h-2zM17 19h1v1h-1zM19 19h1v1h-1zM22 19h5v1h-5zM28 19h1v1h-1zM30 19h2v1h-2zM33 19h2v1h-2zM2 20h2v1h-2zM6 20h5v1h-5zM12 20h2v1h-2zM16 20h2v1h-2zM19 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM32 20h2v1h-2zM2 21h2v1h-2zM7 21h1v1h-1zM13 21h1v1h-1zM15 21h2v1h-2zM18 21h1v1h-1zM22 21h2v1h-2zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM7 22h2v1h-2zM10 22h1v1h-1zM12 22h4v1h-4zM20 22h3v1h-3zM31 22h2v1h-2zM2 23h1v1h-1zM6 23h2v1h-2zM10 23h1v1h-1zM12 23h3v1h-3zM17 23h1v1h-1zM19 23h2v1h-2zM23 23h1v1h-1zM25 23h4v1h-4zM31 23h1v1h-1zM34 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h3v1h-3zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM24 24h3v1h-3zM28 24h1v1h-1zM30 24h1v1h-1zM33 24h2v1h-2zM3 25h1v1h-1zM5 25h2v1h-2zM11 25h1v1h-1zM13 25h2v1h-2zM16 25h1v1h-1zM18 25h1v1h-1zM21 25h1v1h-1zM27 25h3v1h-3zM31 25h1v1h-1zM33 25h2v1h-2zM2 26h1v1h-1zM5 26h1v1h-1zM7 26h3v1h-3zM13 26h1v1h-1zM15 26h1v1h-1zM17 26h3v1h-3zM22 26h1v1h-1zM24 26h7v1h-7zM33 26h2v1h-2zM10 27h5v1h-5zM17 27h5v1h-5zM24 27h1v1h-1zM26 27h1v1h-1zM30 27h2v1h-2zM2 28h7v1h-7zM10 28h1v1h-1zM15 28h2v1h-2zM21 28h2v1h-2zM24 28h3v1h-3zM28 28h1v1h-1zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h2v1h-2zM15 29h3v1h-3zM22 29h5v1h-5zM30 29h4v1h-4zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h1v1h-1zM16 30h2v1h-2zM19 30h1v1h-1zM22 30h1v1h-1zM25 30h6v1h-6zM32 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h5v1h-5zM16 31h1v1h-1zM20 31h3v1h-3zM25 31h1v1h-1zM29 31h1v1h-1zM32 31h3v1h-3zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM13 32h4v1h-4zM19 32h1v1h-1zM21 32h1v1h-1zM25 32h2v1h-2zM28 32h2v1h-2zM31 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM14 33h1v1h-1zM17 33h3v1h-3zM21 33h1v1h-1zM26 33h1v1h-1zM28 33h3v1h-3zM34 33h1v1h-1zM2 34h7v1h-7zM10 34h1v1h-1zM13 34h3v1h-3zM17 34h4v1h-4zM23 34h1v1h-1zM25 34h1v1h-1zM27 34h2v1h-2zM30 34h1v1h-1zM32 34h1v1h-1z"/></svg>
+    <p class="small">Scan with your phone camera, or go to · <span lang="es">Escanee con la cámara de su teléfono, o visite</span></p>
+    <p class="url">resourcerequest.vitalsignsministry.org</p>
+    <p class="small">Questions? · <span lang="es">¿Preguntas?</span> 1-877-720-4246</p>
+  </div>
+
+  <div class="flyer" id="flyer-partner">
+    <div class="org">Vital Signs Ministry</div>
+    <h3>Churches and nonprofits: partner with us.</h3>
+    <p class="es" lang="es">Iglesias y organizaciones: sean nuestros aliados.</p>
+    <p>Do you serve people coming home? Register as a partner and request items in bulk for the people you serve.</p>
+    <svg class="qr" viewBox="0 0 37 37" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M2 2h7v1h-7zM10 2h3v1h-3zM14 2h3v1h-3zM18 2h8v1h-8zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h4v1h-4zM20 3h1v1h-1zM22 3h2v1h-2zM25 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM13 5h2v1h-2zM16 5h1v1h-1zM18 5h1v1h-1zM21 5h2v1h-2zM24 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM14 7h1v1h-1zM20 7h5v1h-5zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h4v1h-4zM19 9h2v1h-2zM22 9h1v1h-1zM26 9h1v1h-1zM2 10h1v1h-1zM4 10h2v1h-2zM7 10h3v1h-3zM12 10h2v1h-2zM16 10h1v1h-1zM18 10h4v1h-4zM23 10h1v1h-1zM25 10h2v1h-2zM28 10h1v1h-1zM31 10h1v1h-1zM33 10h2v1h-2zM4 11h3v1h-3zM9 11h2v1h-2zM18 11h1v1h-1zM21 11h3v1h-3zM25 11h1v1h-1zM28 11h2v1h-2zM31 11h4v1h-4zM5 12h2v1h-2zM8 12h1v1h-1zM10 12h1v1h-1zM13 12h2v1h-2zM16 12h1v1h-1zM18 12h2v1h-2zM22 12h5v1h-5zM28 12h4v1h-4zM33 12h2v1h-2zM2 13h2v1h-2zM6 13h1v1h-1zM10 13h3v1h-3zM15 13h2v1h-2zM18 13h1v1h-1zM20 13h3v1h-3zM25 13h2v1h-2zM28 13h2v1h-2zM31 13h1v1h-1zM33 13h2v1h-2zM2 14h1v1h-1zM5 14h6v1h-6zM12 14h3v1h-3zM17 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM25 14h3v1h-3zM30 14h2v1h-2zM33 14h2v1h-2zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h4v1h-4zM14 15h1v1h-1zM18 15h3v1h-3zM26 15h2v1h-2zM29 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM2 16h2v1h-2zM5 16h7v1h-7zM13 16h2v1h-2zM16 16h4v1h-4zM23 16h2v1h-2zM28 16h5v1h-5zM4 17h3v1h-3zM12 17h2v1h-2zM16 17h1v1h-1zM18 17h1v1h-1zM20 17h6v1h-6zM27 17h6v1h-6zM3 18h7v1h-7zM11 18h1v1h-1zM13 18h3v1h-3zM17 18h1v1h-1zM21 18h1v1h-1zM23 18h2v1h-2zM27 18h2v1h-2zM30 18h3v1h-3zM3 19h2v1h-2zM9 19h2v1h-2zM13 19h2v1h-2zM16 19h2v1h-2zM19 19h1v1h-1zM22 19h5v1h-5zM28 19h1v1h-1zM30 19h2v1h-2zM33 19h2v1h-2zM2 20h2v1h-2zM6 20h4v1h-4zM12 20h3v1h-3zM16 20h2v1h-2zM19 20h1v1h-1zM24 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM32 20h2v1h-2zM2 21h3v1h-3zM7 21h1v1h-1zM13 21h4v1h-4zM18 21h1v1h-1zM21 21h3v1h-3zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM7 22h4v1h-4zM12 22h1v1h-1zM14 22h2v1h-2zM20 22h3v1h-3zM31 22h2v1h-2zM2 23h1v1h-1zM7 23h1v1h-1zM10 23h5v1h-5zM17 23h1v1h-1zM19 23h2v1h-2zM23 23h1v1h-1zM25 23h4v1h-4zM31 23h1v1h-1zM34 23h1v1h-1zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h5v1h-5zM18 24h1v1h-1zM20 24h1v1h-1zM24 24h3v1h-3zM28 24h1v1h-1zM30 24h1v1h-1zM33 24h2v1h-2zM3 25h1v1h-1zM5 25h3v1h-3zM13 25h2v1h-2zM16 25h1v1h-1zM18 25h1v1h-1zM21 25h1v1h-1zM27 25h3v1h-3zM31 25h1v1h-1zM33 25h2v1h-2zM2 26h1v1h-1zM7 26h5v1h-5zM13 26h2v1h-2zM17 26h3v1h-3zM22 26h1v1h-1zM24 26h7v1h-7zM33 26h2v1h-2zM10 27h3v1h-3zM14 27h1v1h-1zM16 27h6v1h-6zM24 27h1v1h-1zM26 27h1v1h-1zM30 27h2v1h-2zM2 28h7v1h-7zM10 28h1v1h-1zM14 28h3v1h-3zM21 28h2v1h-2zM24 28h3v1h-3zM28 28h1v1h-1zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h2v1h-2zM14 29h4v1h-4zM23 29h4v1h-4zM30 29h4v1h-4zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h4v1h-4zM16 30h2v1h-2zM19 30h1v1h-1zM22 30h1v1h-1zM25 30h6v1h-6zM32 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM12 31h3v1h-3zM16 31h1v1h-1zM20 31h3v1h-3zM25 31h1v1h-1zM29 31h1v1h-1zM32 31h3v1h-3zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h3v1h-3zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h2v1h-2zM28 32h2v1h-2zM31 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM14 33h1v1h-1zM17 33h3v1h-3zM21 33h1v1h-1zM26 33h1v1h-1zM28 33h3v1h-3zM34 33h1v1h-1zM2 34h7v1h-7zM10 34h5v1h-5zM16 34h5v1h-5zM23 34h1v1h-1zM25 34h1v1h-1zM27 34h2v1h-2zM30 34h1v1h-1zM32 34h1v1h-1z"/></svg>
+    <p class="small">Scan with your phone camera, or go to</p>
+    <p class="url">resourcepartner.vitalsignsministry.org</p>
+    <p class="small">Questions? 1-877-720-4246</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <p>Vital Signs Ministry · Staff page · <a href="admin.html">Inventory dashboard</a></p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  Array.prototype.forEach.call(document.querySelectorAll("button[data-print]"), function (b) {
+    b.addEventListener("click", function () {
+      document.body.className = "print-" + b.getAttribute("data-print");
+      window.print();
+    });
+  });
+})();
+</script>
+</body>
+</html>
