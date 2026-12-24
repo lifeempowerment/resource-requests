@@ -43,6 +43,8 @@ STAGE_DENIED = "1af60350-ede7-4e1c-9ccc-13d99803a233"
 # Opportunity custom fields
 FIELD_ITEM_CODES = "4L9J9WAVJBs9mYQY6EgX"   # "HYG-001:2|BED-001:1"
 FIELD_DEDUCTED = "avA6yiWKtY8tpMHLaFnc"     # filled in by this script
+FIELD_REQUESTING_FOR = "U0BFN6pfjFkBMOFAcacN"
+FIELD_PICKUP_OR_DELIVERY = "h8iUqmlnAzS09S8bnUdV"
 
 # Partner Deliveries pipeline
 DELIVERY_PIPELINE_ID = "aJJbTHgE0lipGQRT9O0f"
@@ -587,6 +589,118 @@ def main():
             state["last_reminder"] = day
     stale_requests = len([r for r in overdue if r[1].startswith("Request ")])
 
+    # Where stock came from and where it went, for the master dashboard (master.html).
+    # Totals, item names and card numbers only. No people's names: this file is public.
+    def cat_of(code):
+        if code not in by_code:
+            return "Other"
+        props = by_code[code]["properties"]
+        return labels.get("category", {}).get(props.get("category")) or pretty(props.get("category")) or "Other"
+
+    def describe(lines_):
+        return ", ".join("%d x %s" % (q, name_of(c) if c in by_code else c) for c, q in sorted(lines_.items()))[:300]
+
+    months = []
+    y, mth = now().year, now().month
+    for _ in range(12):
+        months.append("%04d-%02d" % (y, mth))
+        mth -= 1
+        if mth == 0:
+            y, mth = y - 1, 12
+    months.reverse()
+    monthly = {k: {"month": k, "units_in": 0, "units_out": 0, "requests_new": 0,
+                   "requests_fulfilled": 0, "deliveries": 0} for k in months}
+    item_flow = {c: {"out_30": 0, "in_30": 0, "out_90": 0} for c in by_code}
+    cat_out, purpose_out, method_out, top_out = {}, {}, {}, {}
+    recent = []
+    for c in cards:
+        made = str(c.get("createdAt") or "")[:7]
+        if made in monthly:
+            monthly[made]["requests_new"] += 1
+        if not (c.get("pipelineStageId") == STAGE_FULFILLED or c.get("status") == "won"):
+            continue
+        when = str(c.get("lastStageChangeAt") or c.get("createdAt") or "")
+        lines_ = parse_codes(field(c, FIELD_ITEM_CODES))
+        units_ = sum(lines_.values())
+        if when[:7] in monthly:
+            monthly[when[:7]]["requests_fulfilled"] += 1
+            monthly[when[:7]]["units_out"] += units_
+        in_30, in_90 = within_days(when, 30), within_days(when, 90)
+        for code, qty in lines_.items():
+            if code in item_flow:
+                if in_30:
+                    item_flow[code]["out_30"] += qty
+                if in_90:
+                    item_flow[code]["out_90"] += qty
+            if in_90:
+                cat_out[cat_of(code)] = cat_out.get(cat_of(code), 0) + qty
+                top_out[code] = top_out.get(code, 0) + qty
+        if in_90:
+            for bucket, fid in ((purpose_out, FIELD_REQUESTING_FOR), (method_out, FIELD_PICKUP_OR_DELIVERY)):
+                key = (field(c, fid).strip() or "Not stated")[:40]
+                bucket[key] = bucket.get(key, 0) + units_
+        recent.append({"date": when[:10], "kind": "out", "ref": number(c), "units": units_, "items": describe(lines_)})
+    for c in deliveries:
+        if c.get("pipelineStageId") != STAGE_DELIVERY_CONFIRMED:
+            continue
+        when = str(c.get("lastStageChangeAt") or c.get("createdAt") or "")
+        lines_ = parse_codes(field(c, FIELD_ITEM_CODES))
+        units_ = sum(lines_.values())
+        if when[:7] in monthly:
+            monthly[when[:7]]["deliveries"] += 1
+            monthly[when[:7]]["units_in"] += units_
+        if within_days(when, 30):
+            for code, qty in lines_.items():
+                if code in item_flow:
+                    item_flow[code]["in_30"] += qty
+        recent.append({"date": when[:10], "kind": "in", "ref": number(c), "units": units_, "items": describe(lines_)})
+    for c in counts:
+        if c.get("pipelineStageId") != STAGE_COUNT_CONFIRMED:
+            continue
+        when = str(c.get("lastStageChangeAt") or c.get("createdAt") or "")
+        lines_ = parse_counts(field(c, FIELD_ITEM_CODES))
+        recent.append({"date": when[:10], "kind": "count", "ref": number(c), "units": len(lines_),
+                       "items": ", ".join("%s set to %d" % (name_of(k) if k in by_code else k, v)
+                                          for k, v in sorted(lines_.items()))[:300]})
+    recent.sort(key=lambda r: r["date"], reverse=True)
+
+    def ranked(bucket, limit=8):
+        return [{"name": k, "units": v} for k, v in sorted(bucket.items(), key=lambda kv: -kv[1])[:limit] if v > 0]
+
+    def stage_counts(group, names, other=None):
+        """Count cards per stage. A stage not named here counts under `other` (the waiting stage)."""
+        out = {}
+        if other:
+            out[other] = 0
+        for label_ in names.values():
+            out[label_] = 0
+        for c in group:
+            label_ = names.get(c.get("pipelineStageId"), other)
+            if label_:
+                out[label_] += 1
+        return out
+
+    flow = {
+        "months": [monthly[k] for k in months],
+        "out_by_category_90d": ranked(cat_out),
+        "out_by_purpose_90d": ranked(purpose_out),
+        "out_by_method_90d": ranked(method_out),
+        "top_items_90d": [{"code": k, "name": name_of(k) if k in by_code else k, "units": v}
+                          for k, v in sorted(top_out.items(), key=lambda kv: -kv[1])[:8]],
+        "recent": recent[:60],
+        "boards": {
+            "Resource Requests": stage_counts(cards, dict(STAGE_NAMES, **{
+                STAGE_FULFILLED: "Fulfilled", STAGE_DENIED: "Denied / Cancelled"})),
+            "Partner Deliveries": stage_counts(deliveries, {
+                STAGE_DELIVERY_CONFIRMED: "Confirmed", STAGE_DELIVERY_REJECTED: "Rejected"}, "Waiting for review"),
+            "Stock Counts": stage_counts(counts, {
+                STAGE_COUNT_CONFIRMED: "Confirmed", STAGE_COUNT_REJECTED: "Rejected"}, "Waiting for review"),
+            "Resource Partners": stage_counts(partners, {
+                STAGE_PARTNER_APPROVED: "Approved Partner", STAGE_PARTNER_DECLINED: "Declined"}, "Waiting for review"),
+        },
+        "waiting": [r[1] for r in overdue[:20]],
+    }
+
     # The full picture for the staff dashboard (admin.html). Written every run
     # so the dashboard can show when the numbers were last checked.
     def label(kind, props):
@@ -615,6 +729,9 @@ def main():
             "last_counted": today if code in got_count else str(props.get("last_counted_date") or "")[:10],
             "location": str(props.get("storage_location") or ""),
             "partner": str(props.get("partner_source") or ""),
+            "out_30": item_flow[code]["out_30"],
+            "in_30": item_flow[code]["in_30"],
+            "out_90": item_flow[code]["out_90"],
         })
     by_stage = {name: 0 for name in STAGE_NAMES.values()}
     open_list = []
@@ -644,6 +761,7 @@ def main():
         "waiting_too_long": len(overdue),
         "requests_waiting_too_long": stale_requests,
         "problems": problems[:50],
+        "flow": flow,
     })
     print("inventory.json written: %d items." % len(rows))
 
