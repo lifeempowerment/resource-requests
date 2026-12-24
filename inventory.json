@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-24T03:12:38Z",
+  "synced_at": "2026-12-24T03:17:31Z",
   "items": [
     {
       "code": "BED-001",
@@ -18,7 +18,10 @@
       "last_received": "",
       "last_counted": "",
       "location": "Example shelf",
-      "partner": "Example partner"
+      "partner": "Example partner",
+      "out_30": 0,
+      "in_30": 0,
+      "out_90": 0
     },
     {
       "code": "FOOD-001",
@@ -37,7 +40,10 @@
       "last_received": "2026-12-23",
       "last_counted": "",
       "location": "Example shelf",
-      "partner": "Example partner"
+      "partner": "Example partner",
+      "out_30": 0,
+      "in_30": 0,
+      "out_90": 0
     },
     {
       "code": "HYG-001",
@@ -56,7 +62,10 @@
       "last_received": "",
       "last_counted": "2026-12-23",
       "location": "Example shelf",
-      "partner": "Example partner"
+      "partner": "Example partner",
+      "out_30": 0,
+      "in_30": 0,
+      "out_90": 0
     }
   ],
   "requests": {
@@ -75,5 +84,136 @@
   "partners_approved": 0,
   "waiting_too_long": 0,
   "requests_waiting_too_long": 0,
-  "problems": []
+  "problems": [],
+  "flow": {
+    "months": [
+      {
+        "month": "2026-01",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-02",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-03",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-04",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-05",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-06",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-07",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-08",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-09",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-10",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-11",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2026-12",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      }
+    ],
+    "out_by_category_90d": [],
+    "out_by_purpose_90d": [],
+    "out_by_method_90d": [],
+    "top_items_90d": [],
+    "recent": [],
+    "boards": {
+      "Resource Requests": {
+        "New Request": 0,
+        "Under Review": 0,
+        "Approved": 0,
+        "Ready for Pickup / Delivery": 0,
+        "Fulfilled": 0,
+        "Denied / Cancelled": 0
+      },
+      "Partner Deliveries": {
+        "Waiting for review": 0,
+        "Confirmed": 0,
+        "Rejected": 0
+      },
+      "Stock Counts": {
+        "Waiting for review": 0,
+        "Confirmed": 0,
+        "Rejected": 0
+      },
+      "Resource Partners": {
+        "Waiting for review": 0,
+        "Approved Partner": 0,
+        "Declined": 0
+      }
+    },
+    "waiting": []
+  }
 }
