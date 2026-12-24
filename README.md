@@ -7,7 +7,7 @@ A public request form plus an inventory sync, built around the Vital Signs Go Hi
 | Page | Address to share | Who it is for |
 |---|---|---|
 | Request form | https://resourcerequest.vitalsignsministry.org | The public |
-| Master dashboard | https://lifeempowerment.github.io/resource-requests/master.html | Staff only |
+| Master dashboard | https://resourcedashboard.vitalsignsministry.org | Staff only |
 | Inventory dashboard | https://inventorydashboard.vitalsignsministry.org | Staff only |
 | Partner sign-up | https://resourcepartner.vitalsignsministry.org | Churches, ministries and nonprofits |
 | Delivery log | https://deliverylog.vitalsignsministry.org | Staff only |
