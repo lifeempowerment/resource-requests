@@ -1,5 +1,6 @@
 {
   "alerts": {
     "BED-001": "low"
-  }
+  },
+  "last_weekly": "2026-W53"
 }
