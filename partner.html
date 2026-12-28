@@ -252,14 +252,14 @@
       <p style="margin:0">Your reference number</p>
       <div class="reqno" id="done-no"></div>
       <p>We sent a text and an email to confirm. A team member will review your form and contact you about what is available and how to arrange pickup or delivery.</p>
-      <p>Questions? Call <a href="tel:+18777204246">1-877-720-4246</a> and mention your reference number.</p>
+      <p>Questions? Call <a href="tel:+14703042375">(470) 304-2375</a> and mention your reference number.</p>
       <p style="margin:14px 0 0"><a href="index.html">Go to the resource request form</a></p>
     </section>
   </form>
 </main>
 
 <footer class="foot">
-  <p>Vital Signs Ministry · 7380 Spout Springs Rd, Suite 210-184, Flowery Branch, GA 30542 · <a href="tel:+18777204246">1-877-720-4246</a></p>
+  <p>Vital Signs Ministry · 7380 Spout Springs Rd, Suite 210-184, Flowery Branch, GA 30542 · <a href="tel:+14703042375">(470) 304-2375</a></p>
 </footer>
 
 <div class="bar" id="bar">
@@ -361,7 +361,7 @@
     "Partner registration": "Registro de aliado", "Bulk request": "Solicitud en cantidad",
     "Send form": "Enviar formulario", "Sending…": "Enviando…",
     "Something went wrong. Please try again in a moment.": "Algo salió mal. Inténtelo de nuevo en un momento.",
-    "Your form could not be sent. Check your connection and try again, or call 1-877-720-4246.": "No se pudo enviar su formulario. Revise su conexión e inténtelo de nuevo, o llame al 1-877-720-4246."
+    "Your form could not be sent. Check your connection and try again, or call (470) 304-2375.": "No se pudo enviar su formulario. Revise su conexión e inténtelo de nuevo, o llame al (470) 304-2375."
   };
   var lang = "en", nodes = [], attrs = [];
   function t(s) { return lang === "es" && Object.prototype.hasOwnProperty.call(ES, s) ? ES[s] : s; }
@@ -494,7 +494,7 @@
     var data = payload();
     fetch(CONFIG.webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { if (!r.ok) throw new Error("status " + r.status); finish(data); })
-      .catch(function () { fail("Your form could not be sent. Check your connection and try again, or call 1-877-720-4246."); });
+      .catch(function () { fail("Your form could not be sent. Check your connection and try again, or call (470) 304-2375."); });
   }
   function finish(data) {
     sending = false;
