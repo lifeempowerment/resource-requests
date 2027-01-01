@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-31T23:35:52Z",
+  "synced_at": "2027-01-01T00:05:51Z",
   "items": [
     {
       "code": "BED-001",
@@ -88,14 +88,6 @@
   "flow": {
     "months": [
       {
-        "month": "2026-01",
-        "units_in": 0,
-        "units_out": 0,
-        "requests_new": 0,
-        "requests_fulfilled": 0,
-        "deliveries": 0
-      },
-      {
         "month": "2026-02",
         "units_in": 0,
         "units_out": 0,
@@ -177,6 +169,14 @@
       },
       {
         "month": "2026-12",
+        "units_in": 0,
+        "units_out": 0,
+        "requests_new": 0,
+        "requests_fulfilled": 0,
+        "deliveries": 0
+      },
+      {
+        "month": "2027-01",
         "units_in": 0,
         "units_out": 0,
         "requests_new": 0,
